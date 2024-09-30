@@ -1,15 +1,9 @@
 defmodule AskaTest.Domain do
   @moduledoc false
 
-  defmodule Resource do
-    use Ash.Resource,
-      data_layer: :embedded,
-      extensions: []
+  use Ash.Domain
 
-    use Aska.NanoId
-
-    attributes do
-      nanoid()
-    end
+  resources do
+    resource Resource
   end
 end

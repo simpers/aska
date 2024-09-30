@@ -27,6 +27,7 @@ defmodule Aska.NanoId do
         public? unquote(public?)
         allow_nil? unquote(allow_nil?)
         description unquote(description)
+
         default fn ->
           Aska.NanoId.generate(unquote(size), unquote(alphabet))
         end

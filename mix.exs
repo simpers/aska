@@ -8,14 +8,14 @@ defmodule Aska.MixProject do
       elixir: "~> 1.16",
       elixirc_paths: elixirc_paths(Mix.env()),
       start_permanent: Mix.env() == :prod,
-      deps: deps()
+      deps: deps(),
     ]
   end
 
   # Run "mix help compile.app" to learn about applications.
   def application do
     [
-      extra_applications: [:logger]
+      extra_applications: [:logger],
     ]
   end
 
@@ -33,6 +33,7 @@ defmodule Aska.MixProject do
       {:nanoid, "~> 2.1"},
 
       # tools & test
+      {:ash_postgres, "~> 2.4", only: [:test]},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:ex_doc, "~> 0.31", only: [:dev], runtime: false},
       {:git_ops, "~> 2.6", only: [:dev], runtime: false, optional: true},

@@ -11,19 +11,25 @@ defmodule Aska.GetBy do
   The following code is injected in-place:
 
     ```elixir
-    read :get_by_<identity> do
-    get_by <opts.name>
+    read :get_by_<opts.name> do
+      get_by <identity>
     end
     ```
   """
-  @spec get_by(identity :: atom(), opts :: Keyword.t()) :: Macro.t()
-  def get_by(identity, opts) do
+  @spec get_by_block(identity :: atom(), opts :: Keyword.t()) :: Macro.t()
+  def get_by_block(identity, opts) do
     name = Keyword.fetch!(opts, :name)
     action_name = String.to_atom("get_by_#{name}")
 
+    prepare_build? = Keyword.has_key?(opts, :prepare)
+
     quote generated: true, location: :keep do
       read unquote(action_name) do
-        get_by unquote(identity)
+        Ash.Resource.Dsl.Actions.Read.Options.get_by(unquote(identity))
+
+        if unquote(prepare_build?) do
+          prepare build(unquote(Keyword.get(opts, :prepare)))
+        end
       end
     end
   end
@@ -34,21 +40,20 @@ defmodule Aska.GetBy do
   The following code is injected in-place:
 
     ```elixir
-    read :get_by, identity do
-      get_by identity
+    read :get_by_<opts.name> do
+      get_by <identity>
     end
     ```
   """
   @spec get_by(identity :: atom()) :: Macro.t()
-  defmacro get_by(identity) when is_atom(identity) do
-    get_by(identity, name: identity)
-    # action_name = String.to_atom("get_by_#{identity}")
+  defmacro get_by(identity, opts \\ [])
 
-    # quote generated: true, location: :keep do
-    #   read unquote(action_name) do
-    #     get_by unquote(identity)
-    #   end
-    # end
+  defmacro get_by(identity, opts) when is_atom(identity) do
+    get_by_block(identity, [{:name, identity} | opts])
+  end
+
+  defmacro get_by(identity, opts) do
+    raise "We are here!\nIdentity: #{identity}\nOpts: #{inspect(opts, pretty: true)}"
   end
 
   @doc false
@@ -58,7 +63,7 @@ defmodule Aska.GetBy do
 
     quote generated: true, location: :keep do
       require unquote(module)
-      import unquote(module), only: [get_by: 1]
+      import unquote(module), only: [get_by: 1, get_by: 2]
     end
   end
 end

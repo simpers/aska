@@ -11,7 +11,7 @@ defmodule Aska.SearchTest do
     actions do
       defaults [:read, :destroy, create: :*, update: :*]
 
-      search_action(:search)
+      search_action :search
     end
 
     attributes do
@@ -34,7 +34,7 @@ defmodule Aska.SearchTest do
     end
 
     calculations do
-      search_calculation(:search, [id, given_names, family_names, email])
+      search_calculation :search, [id, given_names, family_names, email]
     end
   end
 
@@ -42,6 +42,5 @@ defmodule Aska.SearchTest do
 
   test "search works" do
     assert [one] = Ash.Resource.Info.calculations(Res)
-      |> IO.inspect(label: "calculations ~>", pretty: true)
   end
 end

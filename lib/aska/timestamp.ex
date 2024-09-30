@@ -3,21 +3,27 @@ defmodule Aska.Timestamps do
   A DSL for creating timestamp attributes.
   """
 
+  @doc false
+  def timestamp_block(name, type, opts) do
+    quote generated: true, location: :keep do
+      attribute unquote(name), unquote(type), unquote(opts)
+    end
+  end
+
   @doc """
   Creates a new timestamp attribute with the name `deleted_at`,
   following the project's conventions.
   """
   @spec deleted_at() :: Macro.t()
   defmacro deleted_at() do
-    module = __MODULE__
-
     quote generated: true do
-      unquote(module).timestamp :deleted_at,
+      Aska.Timestamps.timestamp_block(:deleted_at,
         public?: false,
         writable?: false,
         allow_nil?: true,
         default: nil,
         description: "The timestamp for when the record was deleted."
+      )
     end
   end
 
@@ -31,20 +37,20 @@ defmodule Aska.Timestamps do
       |> set_defaults()
       |> Keyword.pop!(:datetime_type)
 
-    quote generated: true do
-      attribute unquote(name), unquote(datetime_type), unquote(opts)
-    end
+    Aska.Timestamps.timestamp_block(name, datetime_type, opts)
   end
 
   @spec set_defaults(opts :: Keyword.t()) :: Keyword.t()
   defp set_defaults(opts) do
-    opts
-    |> Keyword.put_new(:datetime_type, :utc_datetime_usec)
-    |> Keyword.put_new(:allow_nil?, false)
-    |> Keyword.put_new(:default, &DateTime.utc_now/0)
-    |> Keyword.put_new(:match_other_defaults?, false)
-    |> Keyword.put_new(:public?, false)
-    |> Keyword.put_new(:writable?, false)
+    [
+      allow_nil?: false,
+      datetime_type: :utc_datetime_usec,
+      default: &DateTime.utc_now/0,
+      match_other_defaults?: false,
+      public?: false,
+      writable?: false
+    ]
+    |> Keyword.merge(opts)
   end
 
   @doc false
@@ -56,7 +62,8 @@ defmodule Aska.Timestamps do
     only = Keyword.get(opts, :only, [])
 
     if Keyword.has_key?(opts, :except) && Enum.empty?(except) do
-      raise ArgumentError, message: "expects a list of functions to exclude from importing when passing `:except`"
+      raise ArgumentError,
+        message: "expects a list of functions to exclude from importing when passing `:except`"
     end
 
     if Keyword.has_key?(opts, :only) && Enum.empty?(only) do

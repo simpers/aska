@@ -17,14 +17,9 @@ defmodule Aska.GetById do
   """
   @spec get_by_id(opts :: Keyword.t()) :: Macro.t()
   defmacro get_by_id(opts \\ []) do
-    id_field = Keyword.get(opts, :field, :id)
+    {id_field, opts} = Keyword.pop(opts, :field, :id)
 
-    # quote do
-    #   read :get_by_id do
-    #     get_by unquote(id_field)
-    #   end
-    # end
-    Aska.GetBy.get_by(id_field, name: :id)
+    Aska.GetBy.get_by_block(id_field, [{:name, :id} | opts])
   end
 
   @doc false

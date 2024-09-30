@@ -49,4 +49,3 @@ defmodule Aska.ListByIds do
     end
   end
 end
-

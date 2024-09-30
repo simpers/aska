@@ -51,21 +51,22 @@ defmodule Aska.Search do
           allow_nil? false
           default unquote(default_limit)
 
-          constraints [
-            min: unquote(default_limit_min),
-          ]
+          constraints min: unquote(default_limit_min)
         end
 
         prepare build(
-          filter: [
-            {unquote(calculation_name),
-              {%{unquote(calculation_arg_name) => arg(:query)}, greater_than: arg(:threshold)}},
-          ],
-          limit: arg(:limit),
-          sort: [
-            {unquote(calculation_name), {%{unquote(calculation_arg_name) => arg(:query)}, :desc}},
-            {:updated_at, :desc},
-          ])
+                  filter: [
+                    {unquote(calculation_name),
+                     {%{unquote(calculation_arg_name) => arg(:query)},
+                      greater_than: arg(:threshold)}},
+                  ],
+                  limit: arg(:limit),
+                  sort: [
+                    {unquote(calculation_name),
+                     {%{unquote(calculation_arg_name) => arg(:query)}, :desc}},
+                    {:updated_at, :desc},
+                  ]
+                )
       end
     end
   end
@@ -98,13 +99,13 @@ defmodule Aska.Search do
 
     quote generated: true, location: :keep do
       calculate unquote(calculation_name),
-        :float,
-        expr(
-          fragment(
-            unquote(greatest),
-            unquote_splicing(trgm_calls)
-          )
-        ) do
+                :float,
+                expr(
+                  fragment(
+                    unquote(greatest),
+                    unquote_splicing(trgm_calls)
+                  )
+                ) do
         argument :query, :string do
           allow_nil? false
         end
@@ -119,11 +120,12 @@ defmodule Aska.Search do
 
     quote generated: true, location: :keep do
       require unquote(module)
-      import unquote(module), only: [
-        search_action: 1,
-        search_calculation: 2,
-      ]
+
+      import unquote(module),
+        only: [
+          search_action: 1,
+          search_calculation: 2,
+        ]
     end
   end
 end
-
