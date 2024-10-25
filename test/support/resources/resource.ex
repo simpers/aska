@@ -14,15 +14,15 @@ defmodule Resource do
   actions do
     get_by_id()
 
-    get_by :name, prepare: [load: [:one, :two]]
+    get_by :name, prepare: [load: [:belongs_to_resources]]
   end
 
   attributes do
     nanoid()
 
-    attribute :name, :string
-    attribute :one, :string
-    attribute :two, :string
+    attribute :name, :string, public?: true, allow_nil?: false
+    attribute :one, :string, public?: true, allow_nil?: true
+    attribute :two, :string, public?: true, allow_nil?: true
   end
 
   identities do

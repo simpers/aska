@@ -1,5 +1,7 @@
 import Config
 
+config :logger, level: :warning
+
 config :aska,
   ash_domains: [AskaTest.Domain],
   ecto_repos: [AskaTest.Repo]
@@ -23,11 +25,6 @@ database_name =
   |> Enum.reject(&is_nil/1)
   |> Enum.join("_")
 
-unless is_nil(partition) do
-  IO.puts("Mix test partition: #{partition}")
-  IO.puts("Database name: #{database_name}")
-end
-
 config :aska, AskaTest.Repo,
   username: "postgres",
   password: "postgres",
@@ -35,3 +32,4 @@ config :aska, AskaTest.Repo,
   database: database_name,
   pool: Ecto.Adapters.SQL.Sandbox,
   pool_size: 10
+

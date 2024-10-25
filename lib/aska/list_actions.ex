@@ -8,12 +8,8 @@ defmodule Aska.ListActions do
   """
   @spec list_actions(opts :: Keyword.t()) :: Macro.t()
   defmacro list_actions(opts \\ []) do
-    is_list_primary_true? = Keyword.has_key?(opts, :list_primary?) and Keyword.fetch!(opts, :list_primary?)
-    is_list_paginated_primary_true? = Keyword.has_key?(opts, :list_paginated_primary?) and Keyword.fetch!(opts, :list_paginated_primary?)
-
-    unless is_list_primary_true? or is_list_paginated_primary_true? do
-      raise "at least one of `:list_primary?` and `:list_paginated_primary?` need to be set to `true`"
-    end
+    is_list_primary_true? = Keyword.get(opts, :list_primary?, false)
+    is_list_paginated_primary_true? = Keyword.get(opts, :list_paginated_primary?, false)
 
     if is_list_primary_true? and is_list_paginated_primary_true? do
       raise "cannot set both `:list_primary?` and `:list_paginated_primary?` to `true` at the same time."

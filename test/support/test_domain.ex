@@ -4,8 +4,16 @@ defmodule AskaTest.Domain do
   use Ash.Domain
 
   resources do
-    resource BelongsToResource
-    resource Resource
-    resource SearchResource
+    resource BelongsToResource do
+      define :belongs_to_resource_by_name, action: :get_by_name, args: [:name]
+    end
+
+    resource Resource do
+      define :resource_by_name, action: :get_by_name, args: [:name]
+    end
+
+    resource SearchResource do
+      define :search_search_resources, action: :search, args: [:query]
+    end
   end
 end
