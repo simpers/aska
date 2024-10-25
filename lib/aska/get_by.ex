@@ -52,10 +52,6 @@ defmodule Aska.GetBy do
     get_by_block(identity, [{:name, identity} | opts])
   end
 
-  defmacro get_by(identity, opts) do
-    raise "We are here!\nIdentity: #{identity}\nOpts: #{inspect(opts, pretty: true)}"
-  end
-
   @doc false
   @spec __using__(opts :: Keyword.t()) :: Macro.t()
   defmacro __using__(_opts) do

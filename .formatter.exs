@@ -1,5 +1,8 @@
 # Used by "mix format"
 locals_without_parens = [
+  deleted_at: 0,
+  deleted_at: 1,
+  deleted_at: 2,
   get_by: 1,
   get_by: 2,
   get_by_id: 0,

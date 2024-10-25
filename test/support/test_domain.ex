@@ -4,6 +4,8 @@ defmodule AskaTest.Domain do
   use Ash.Domain
 
   resources do
+    resource BelongsToResource
     resource Resource
+    resource SearchResource
   end
 end

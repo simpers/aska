@@ -8,18 +8,15 @@ defmodule Aska.ListActions do
   """
   @spec list_actions(opts :: Keyword.t()) :: Macro.t()
   defmacro list_actions(opts \\ []) do
-    has_list_primary? = Keyword.has_key?(opts, :list_primary?)
-    has_list_paginated_primary? = Keyword.has_key?(opts, :list_paginated_primary?)
+    is_list_primary_true? = Keyword.has_key?(opts, :list_primary?) and Keyword.fetch!(opts, :list_primary?)
+    is_list_paginated_primary_true? = Keyword.has_key?(opts, :list_paginated_primary?) and Keyword.fetch!(opts, :list_paginated_primary?)
 
-    unless has_list_primary? or has_list_paginated_primary? do
-      raise "at least one of `:list_primary?` and `:list_paginated_primary?` need to be set"
+    unless is_list_primary_true? or is_list_paginated_primary_true? do
+      raise "at least one of `:list_primary?` and `:list_paginated_primary?` need to be set to `true`"
     end
 
-    list_primary? = Keyword.get(opts, :list_primary?, false)
-    list_paginated_primary? = Keyword.get(opts, :list_paginated_primary?, false)
-
-    if list_primary? and list_paginated_primary? do
-      raise "cannot set both `:list_primary?` and `:list_paginated_primary?` to true at the same time"
+    if is_list_primary_true? and is_list_paginated_primary_true? do
+      raise "cannot set both `:list_primary?` and `:list_paginated_primary?` to `true` at the same time."
     end
 
     prepare_build? = Keyword.has_key?(opts, :prepare)
@@ -27,7 +24,7 @@ defmodule Aska.ListActions do
 
     quote do
       read :list do
-        primary? false
+        primary? unquote(is_list_primary_true?)
 
         if unquote(prepare_build?) do
           prepare build(unquote(prepare_opts))
@@ -35,7 +32,7 @@ defmodule Aska.ListActions do
       end
 
       read :list_paginated do
-        primary? false
+        primary? unquote(is_list_paginated_primary_true?)
         pagination offset?: true, countable: :by_default, default_limit: 10
 
         if unquote(prepare_build?) do

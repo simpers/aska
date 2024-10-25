@@ -9,6 +9,7 @@ defmodule Aska.MixProject do
       elixirc_paths: elixirc_paths(Mix.env()),
       start_permanent: Mix.env() == :prod,
       deps: deps(),
+      aliases: aliases(),
     ]
   end
 
@@ -37,8 +38,16 @@ defmodule Aska.MixProject do
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:ex_doc, "~> 0.31", only: [:dev], runtime: false},
       {:git_ops, "~> 2.6", only: [:dev], runtime: false, optional: true},
-      {:freedom_formatter, "~> 2.1", only: [:dev], runtime: false},
+      {:freedom_formatter, "~> 2.1", only: [:dev, :test], runtime: false},
       {:smokestack, "~> 0.9.1", only: [:dev, :test]},
+    ]
+  end
+
+  defp aliases() do
+    [
+      "ecto.setup": ["ecto.create --quiet", "ecto.migrate --quiet"],
+      "test.db": ["ecto.drop --quiet", "ecto.setup"],
+      test: ["test.db", "test"],
     ]
   end
 end

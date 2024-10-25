@@ -4,27 +4,43 @@ defmodule Aska.Timestamps do
   """
 
   @doc false
-  def timestamp_block(name, type, opts) do
+  def timestamp_block(name, opts) do
+    {type, opts} = Keyword.pop!(opts, :datetime_type)
+
     quote generated: true, location: :keep do
       attribute unquote(name), unquote(type), unquote(opts)
     end
+  end
+
+  @doc false
+  defp set_deleted_at_defaults(opts) do
+    opts
+    |> Keyword.merge([
+      public?: false,
+      writable?: false,
+      allow_nil?: true,
+      datetime_type: :utc_datetime_usec,
+      default: nil,
+      description: "The timestamp for when the record was deleted.",
+    ])
   end
 
   @doc """
   Creates a new timestamp attribute with the name `deleted_at`,
   following the project's conventions.
   """
-  @spec deleted_at() :: Macro.t()
-  defmacro deleted_at() do
-    quote generated: true do
-      Aska.Timestamps.timestamp_block(:deleted_at,
-        public?: false,
-        writable?: false,
-        allow_nil?: true,
-        default: nil,
-        description: "The timestamp for when the record was deleted."
-      )
-    end
+  @spec deleted_at(name :: atom(), opts :: Keyword.t()) :: Macro.t()
+  defmacro deleted_at(name, opts) do
+    Aska.Timestamps.timestamp_block(name, set_deleted_at_defaults(opts))
+  end
+
+  @doc """
+  Creates a new timestamp attribute with the name `deleted_at`,
+  following the project's conventions.
+  """
+  @spec deleted_at(opts :: Keyword.t()) :: Macro.t()
+  defmacro deleted_at(opts \\ []) do
+    Aska.Timestamps.timestamp_block(:deleted_at, set_deleted_at_defaults(opts))
   end
 
   @doc """
@@ -32,12 +48,7 @@ defmodule Aska.Timestamps do
   """
   @spec timestamp(name :: atom(), opts :: Keyword.t()) :: Macro.t()
   defmacro timestamp(name, opts \\ []) do
-    {datetime_type, opts} =
-      opts
-      |> set_defaults()
-      |> Keyword.pop!(:datetime_type)
-
-    Aska.Timestamps.timestamp_block(name, datetime_type, opts)
+    Aska.Timestamps.timestamp_block(name, set_defaults(opts))
   end
 
   @spec set_defaults(opts :: Keyword.t()) :: Keyword.t()
