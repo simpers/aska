@@ -32,4 +32,3 @@ config :aska, AskaTest.Repo,
   database: database_name,
   pool: Ecto.Adapters.SQL.Sandbox,
   pool_size: 10
-

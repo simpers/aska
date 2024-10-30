@@ -16,13 +16,29 @@ locals_without_parens = [
   soft_delete: 2,
   timestamp: 1,
   timestamp: 2,
+  timestamps: 0,
+  timestamps: 1,
 ]
 
-[
-  import_deps: [
+maybe_add_test_deps =
+  fn
+    deps, :test ->
+      [:ash_postgres | deps]
+
+    deps, _ ->
+      deps
+  end
+
+import_deps =
+  [
     :ash,
     :spark,
-  ],
+  ]
+  |> maybe_add_test_deps.(Mix.env())
+  |> IO.inspect(pretty: true, label: "import deps ~>")
+
+[
+  import_deps: import_deps,
   plugins: [
     Spark.Formatter,
     FreedomFormatter,
@@ -35,4 +51,7 @@ locals_without_parens = [
   trailing_comma: true,
   local_pipe_with_parens: true,
   locals_without_parens: locals_without_parens,
+  export: [
+    locals_without_parens: locals_without_parens,
+  ],
 ]

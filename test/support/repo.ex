@@ -9,7 +9,7 @@ defmodule AskaTest.Repo do
       "ash-functions",
       "citext",
       "pg_trgm",
-      "uuid-ossp"
+      "uuid-ossp",
     ]
   end
 

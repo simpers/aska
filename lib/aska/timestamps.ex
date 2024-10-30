@@ -15,14 +15,14 @@ defmodule Aska.Timestamps do
   @doc false
   defp set_deleted_at_defaults(opts) do
     opts
-    |> Keyword.merge([
+    |> Keyword.merge(
       public?: false,
       writable?: false,
       allow_nil?: true,
       datetime_type: :utc_datetime_usec,
       default: nil,
-      description: "The timestamp for when the record was deleted.",
-    ])
+      description: "The timestamp for when the record was deleted."
+    )
   end
 
   @doc """
@@ -59,7 +59,7 @@ defmodule Aska.Timestamps do
       default: &DateTime.utc_now/0,
       match_other_defaults?: false,
       public?: false,
-      writable?: false
+      writable?: false,
     ]
     |> Keyword.merge(opts)
   end

@@ -56,4 +56,3 @@ defmodule Aska.DataCase do
     end)
   end
 end
-
