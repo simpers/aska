@@ -35,7 +35,6 @@ import_deps =
     :spark,
   ]
   |> maybe_add_test_deps.(Mix.env())
-  |> IO.inspect(pretty: true, label: "import deps ~>")
 
 [
   import_deps: import_deps,
