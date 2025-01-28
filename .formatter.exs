@@ -9,6 +9,8 @@ locals_without_parens = [
   get_by_id: 1,
   list_actions: 0,
   list_actions: 1,
+  nanoid: 1,
+  nanoid: 2,
   search_action: 1,
   search_action: 2,
   search_calculation: 2,

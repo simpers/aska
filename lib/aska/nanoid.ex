@@ -3,35 +3,60 @@ defmodule Aska.NanoId do
   Provides a DSL module for generating NanoID:s on Ash resources.
   """
 
+  @default_quote_opts location: :keep, generated: true
+
+  defp defaults() do
+    [
+      # Ash opts
+      allow_nil?: false,
+      default: &Aska.NanoId.generate/0,
+      description: "A NanoID string. They're easier to copy-paste and makes for nicer links.",
+      public?: false,
+      primary_key?: true,
+    ]
+  end
+
+  defp nanoid_block(field_name, opts) do
+    quote [{:bind_quoted, field_name: field_name, opts: opts} | @default_quote_opts] do
+      attribute unquote(field_name), :nanoid, unquote(opts)
+    end
+  end
+
   @doc """
   Generates an `id` attribute of type `NanoID`, which is a string generated from
-  a pre-configured alphabet and size.
+  a pre-configured alphabet and size
+
+  The name of the field can be customized by passing an atom as the first
+  argument, `field_name`.
   """
-  defmacro nanoid(field_name \\ :id, opts \\ []) do
-    allow_nil? = Keyword.get(opts, :allow_nil?, false)
-    public? = Keyword.get(opts, :public?, false)
+  defmacro nanoid(field_name, opts) do
+    opts = Keyword.merge(defaults(), Macro.prewalk(opts, &Macro.expand(&1, __CALLER__)))
 
-    description =
-      Keyword.get(
-        opts,
-        :description,
-        "A NanoID string. They're easier to copy-paste and makes for nicer links."
-      )
+    nanoid_block(field_name, opts)
+  end
 
-    alphabet = Keyword.get(opts, :alphabet, Aska.NanoId.alphabet())
-    size = Keyword.get(opts, :size, Aska.NanoId.default_size())
+  @doc """
+  See `nanoid/2` for more information.
+  """
+  defmacro nanoid(field_name) when is_atom(field_name) do
+    quote [{:bind_quoted, field_name: field_name} | @default_quote_opts] do
+      nanoid field_name, []
+    end
+  end
 
-    quote generated: true do
-      attribute unquote(field_name), :nanoid do
-        primary_key? true
-        public? unquote(public?)
-        allow_nil? unquote(allow_nil?)
-        description unquote(description)
+  defmacro nanoid(opts) when is_list(opts) do
+    # quote [{:bind_quoted, opts: opts} | @default_quote_opts] do
+    quote @default_quote_opts do
+      nanoid :id, unquote(opts)
+    end
+  end
 
-        default fn ->
-          Aska.NanoId.generate(unquote(size), unquote(alphabet))
-        end
-      end
+  @doc """
+  See `nanoid/2` for more information.
+  """
+  defmacro nanoid() do
+    quote @default_quote_opts do
+      nanoid :id, []
     end
   end
 
@@ -39,7 +64,7 @@ defmodule Aska.NanoId do
   defmacro __using__(_opts) do
     id_module = __MODULE__
 
-    quote generated: true, location: :keep do
+    quote @default_quote_opts do
       require unquote(id_module)
       import unquote(id_module), only: [nanoid: 0, nanoid: 1, nanoid: 2]
     end
