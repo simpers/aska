@@ -44,6 +44,7 @@ defmodule Aska.MixProject do
       {:git_ops, "~> 2.6", only: [:dev], runtime: false, optional: true},
       {:freedom_formatter, "~> 2.1", only: [:dev, :test], runtime: false},
       {:smokestack, "~> 0.9.1", only: [:dev, :test]},
+      {:sourceror, "~> 1.9", only: [:dev, :test]},
     ]
   end
 

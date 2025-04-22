@@ -22,6 +22,9 @@ defmodule NanoIdOptResource do
   attributes do
     nanoid public?: @nanoid_public?
 
+    nanoid :second_id
+    nanoid :third_id, public?: false
+
     attribute :name, :string, public?: true, allow_nil?: false
     attribute :one, :string, public?: true, allow_nil?: true
     attribute :two, :string, public?: true, allow_nil?: true

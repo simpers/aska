@@ -39,13 +39,12 @@ defmodule Aska.NanoId do
   See `nanoid/2` for more information.
   """
   defmacro nanoid(field_name) when is_atom(field_name) do
-    quote [{:bind_quoted, field_name: field_name} | @default_quote_opts] do
-      nanoid field_name, []
+    quote @default_quote_opts do
+      nanoid unquote(field_name), []
     end
   end
 
   defmacro nanoid(opts) when is_list(opts) do
-    # quote [{:bind_quoted, opts: opts} | @default_quote_opts] do
     quote @default_quote_opts do
       nanoid :id, unquote(opts)
     end
