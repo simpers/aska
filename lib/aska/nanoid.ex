@@ -73,8 +73,10 @@ defmodule Aska.NanoId do
   # Public interface
   ###
 
-  @alphabet "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ"
-  @default_size 8
+  @default_alphabet "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ"
+
+  @alphabet Application.compile_env(:aska, :default_alphabet, @default_alphabet)
+  @default_size Application.compile_env(:aska, :default_size, 12)
 
   @doc "Returns the default alphabet used to generate NanoIDs."
   def alphabet() do
@@ -89,7 +91,7 @@ defmodule Aska.NanoId do
   @doc """
   Generates a new `Nanoid` of the pre-configured length/size.
   """
-  def generate(size \\ @default_size, alphabet \\ @alphabet) do
+  def generate(size \\ default_size(), alphabet \\ alphabet()) do
     Nanoid.generate(size, alphabet)
   end
 end
