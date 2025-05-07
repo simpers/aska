@@ -17,7 +17,19 @@ defmodule AskaTest.Domain do
     end
 
     resource Resource do
-      define :resource_by_name, action: :get_by_name, args: [:name]
+      define :resource_by_name,
+        action: :get_by_name,
+        args: [:name]
+
+      define :list_resources, action: :list
+
+      define :list_resources_by_ids,
+        action: :list_by_ids,
+        args: [:ids]
+
+      define :list_paginated_resources_by_ids,
+        action: :list_paginated_by_ids,
+        args: [:ids]
     end
 
     resource SearchResource do

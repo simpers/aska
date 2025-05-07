@@ -9,16 +9,22 @@ defmodule Resource do
   use Aska.GetBy
   use Aska.GetById
   use Aska.ListActions
+  use Aska.ListBy
   use Aska.NanoId
 
   actions do
     get_by_id()
 
     get_by :name, prepare: [load: [:belongs_to_resources]]
+
+    list_actions()
+    list_by_ids()
+
+    list_by :name, :string
   end
 
   attributes do
-    nanoid()
+    nanoid :id
 
     attribute :name, :string, public?: true, allow_nil?: false
     attribute :one, :string, public?: true, allow_nil?: true

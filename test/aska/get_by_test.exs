@@ -5,13 +5,15 @@ defmodule Aska.GetByTest do
 
   use AskaTest.Factory
 
+  alias Ash.Resource.Info
+
   describe "get_by/2" do
     test "Resource.action.get_by_name exists" do
       _resources =
         [first | _] =
         insert!(Resource, count: 10)
 
-      actions = Ash.Resource.Info.actions(Resource)
+      actions = Info.actions(Resource)
       get_by_name_action = Enum.find(actions, &(&1.name == :get_by_name))
 
       assert not is_nil(get_by_name_action),

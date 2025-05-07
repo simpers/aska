@@ -1,0 +1,75 @@
+defmodule Aska.ListByIdsTest do
+  @moduledoc false
+
+  use Aska.DataCase, async: true
+
+  use AskaTest.Factory
+
+  alias Ash.Resource.Info
+
+  describe "get_by/2" do
+    test "Resource.action.list_by_ids exists" do
+      actions = Info.actions(Resource)
+      list_by_ids_action = Enum.find(actions, &(&1.name == :list_by_ids))
+
+      assert not is_nil(list_by_ids_action),
+             "expected to have an action called :list_by_ids on Resource"
+    end
+
+    test "Resource.action.list_by_ids filters as expected" do
+      all_resources =
+        insert!(Resource, count: 10)
+
+      ids =
+        all_resources
+        |> Enum.map(& &1.id)
+        |> Enum.take(3)
+
+      resources = AskaTest.Domain.list_resources_by_ids!(ids)
+      resource_count = Enum.count(resources)
+
+      assert resource_count == 3, "expected 3 results, got #{resource_count}"
+
+      assert resource_count < Enum.count(all_resources),
+             "apparently we have more than we started with?"
+    end
+
+    test "Resource.action.list_paginated_by_ids filters as expected" do
+      all_resources =
+        insert!(Resource, count: 10)
+
+      ids =
+        all_resources
+        |> Enum.map(& &1.id)
+
+      %Ash.Page.Offset{results: resources} =
+        AskaTest.Domain.list_paginated_resources_by_ids!(
+          ids,
+          page: [limit: 3, offset: 0]
+        )
+
+      resource_count = Enum.count(resources)
+
+      assert resource_count == 3, "expected 3 results, got #{resource_count}"
+
+      assert resource_count < Enum.count(all_resources),
+             "apparently we have more than we started with?"
+
+      %Ash.Page.Offset{results: second_chunk} =
+        AskaTest.Domain.list_paginated_resources_by_ids!(
+          ids,
+          page: [limit: 3, offset: 3]
+        )
+
+      second_chunk_count = Enum.count(resources)
+
+      assert second_chunk_count == 3, "expected 3 results, got #{second_chunk_count}"
+
+      assert second_chunk_count < Enum.count(all_resources),
+             "apparently we have more than we started with?"
+
+      assert MapSet.disjoint?(MapSet.new(resources), MapSet.new(second_chunk)),
+             "looks like there are things in common here"
+    end
+  end
+end
