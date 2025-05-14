@@ -58,6 +58,11 @@ defmodule Aska.Types.NanoId do
     common_caster(value)
   end
 
+  @impl Ash.Type
+  def generator(_constraints) do
+    StreamData.repeatedly(&Aska.NanoId.generate/0)
+  end
+
   # ! private functions
 
   defp common_caster(value, alphabet \\ Aska.NanoId.alphabet()) do
