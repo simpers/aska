@@ -3,11 +3,11 @@ defmodule Aska.ListByIdsTest do
 
   use Aska.DataCase, async: true
 
-  use AskaTest.Factory
+  import AskaTest.Generator
 
   alias Ash.Resource.Info
 
-  describe "get_by/2" do
+  describe "Aska.ListBy.list_by/3" do
     test "Resource.action.list_by_ids exists" do
       actions = Info.actions(Resource)
       list_by_ids_action = Enum.find(actions, &(&1.name == :list_by_ids))
@@ -17,8 +17,7 @@ defmodule Aska.ListByIdsTest do
     end
 
     test "Resource.action.list_by_ids filters as expected" do
-      all_resources =
-        insert!(Resource, count: 10)
+      all_resources = generate_many(resource(), 10)
 
       ids =
         all_resources
@@ -35,8 +34,7 @@ defmodule Aska.ListByIdsTest do
     end
 
     test "Resource.action.list_paginated_by_ids filters as expected" do
-      all_resources =
-        insert!(Resource, count: 10)
+      all_resources = generate_many(resource(), 10)
 
       ids =
         all_resources

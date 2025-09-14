@@ -13,6 +13,8 @@ defmodule Resource do
   use Aska.NanoId
 
   actions do
+    defaults create: :*, update: :*
+
     get_by_id()
 
     get_by :name, prepare: [load: [:belongs_to_resources]]
