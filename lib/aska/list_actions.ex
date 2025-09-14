@@ -1,7 +1,19 @@
 defmodule Aska.ListActions do
+  @default_limit_fallback 25
+
   @moduledoc """
   A DSL for creating a standard list of `:read` actions for listing things.
+
+  If the opt `:default_limit` is not passed, the value will be taken from
+  the compile-time `Config` env key `:default_compile_time_limit` if that
+  is set, and lastly fall-back to `#{@default_limit_fallback}`
   """
+
+  @default_compile_time_limit Application.compile_env(
+                                :aska,
+                                :default_compile_time_limit,
+                                @default_limit_fallback
+                              )
 
   @doc """
   Creates two new `:read` actions: `:list` and `:list_paginated`.
@@ -29,7 +41,11 @@ defmodule Aska.ListActions do
 
       read :list_paginated do
         primary? unquote(is_list_paginated_primary_true?)
-        pagination offset?: true, countable: :by_default, default_limit: 10
+
+        pagination keyset?: true,
+                   offset?: true,
+                   countable: :by_default,
+                   default_limit: unquote(@default_compile_time_limit)
 
         if unquote(prepare_build?) do
           prepare build(unquote(prepare_opts))

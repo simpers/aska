@@ -32,3 +32,6 @@ config :aska, AskaTest.Repo,
   database: database_name,
   pool: Ecto.Adapters.SQL.Sandbox,
   pool_size: 10
+
+config :aska,
+  default_compile_time_limit: 10
