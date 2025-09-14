@@ -1,87 +1,96 @@
-defmodule Aska.Types.NanoId do
-  @constraints [
-    max_length: [
-      type: :non_neg_integer,
-      doc: "Enforces a maximum length on the value",
-    ],
-    min_length: [
-      type: :non_neg_integer,
-      doc: "Enforces a minimum length on the value",
-    ],
-  ]
+if Code.ensure_loaded?(Nanoid) do
+  defmodule Aska.Types.NanoId do
+    @constraints [
+      max_length: [
+        type: :non_neg_integer,
+        doc: "Enforces a maximum length on the value",
+      ],
+      min_length: [
+        type: :non_neg_integer,
+        doc: "Enforces a minimum length on the value",
+      ],
+    ]
 
-  @moduledoc """
-  An `Ash.Type` representation of a `NanoID`.
+    @moduledoc """
+    An `Ash.Type` representation of a `NanoID`.
 
-  ### Constraints
+    ### Constraints
 
-  #{Spark.Options.docs(@constraints)}
-  """
+    #{Spark.Options.docs(@constraints)}
+    """
 
-  # # #
-  # ! Type Implementation
-  # # #
+    # # #
+    # ! Type Implementation
+    # # #
 
-  use Ash.Type
+    use Ash.Type
 
-  @impl Ash.Type
-  def constraints() do
-    @constraints
-  end
+    require Ash.Expr
 
-  @impl Ash.Type
-  def describe(_constraints) do
-    nil
-  end
+    @impl Ash.Type
+    def cast_atomic(value, _constraints) do
+      Ash.Expr.expr(^value)
+    end
 
-  @impl Ash.Type
-  def storage_type(_), do: :string
+    @impl Ash.Type
+    def constraints() do
+      @constraints
+    end
 
-  @impl Ash.Type
-  def cast_input(nil, _), do: {:ok, nil}
+    @impl Ash.Type
+    def describe(_constraints) do
+      nil
+    end
 
-  def cast_input(value, _) when is_binary(value) do
-    common_caster(value)
-  end
+    @impl Ash.Type
+    def storage_type(_), do: :string
 
-  @impl Ash.Type
-  def cast_stored(nil, _), do: {:ok, nil}
+    @impl Ash.Type
+    def cast_input(nil, _), do: {:ok, nil}
 
-  def cast_stored(value, _) when is_binary(value) do
-    common_caster(value)
-  end
+    def cast_input(value, _) when is_binary(value) do
+      common_caster(value)
+    end
 
-  @impl Ash.Type
-  def dump_to_native(nil, _), do: {:ok, nil}
+    @impl Ash.Type
+    def cast_stored(nil, _), do: {:ok, nil}
 
-  def dump_to_native(value, _) when is_binary(value) do
-    common_caster(value)
-  end
+    def cast_stored(value, _) when is_binary(value) do
+      common_caster(value)
+    end
 
-  @impl Ash.Type
-  def generator(_constraints) do
-    StreamData.repeatedly(&Aska.NanoId.generate/0)
-  end
+    @impl Ash.Type
+    def dump_to_native(nil, _), do: {:ok, nil}
 
-  # # #
-  # ! private functions
-  # # #
+    def dump_to_native(value, _) when is_binary(value) do
+      common_caster(value)
+    end
 
-  defp common_caster(value, alphabet \\ Aska.NanoId.alphabet()) do
-    if valid_alphabet?(value, alphabet),
-      do: {:ok, value},
-      else: {:error, :bad_alphabet}
-  end
+    @impl Ash.Type
+    def generator(_constraints) do
+      StreamData.repeatedly(&Aska.NanoId.generate/0)
+    end
 
-  defp valid_alphabet?(value, alphabet) do
-    value
-    |> string_to_set()
-    |> MapSet.subset?(alphabet |> string_to_set())
-  end
+    # # #
+    # ! private functions
+    # # #
 
-  defp string_to_set(string) when is_binary(string) do
-    string
-    |> String.graphemes()
-    |> MapSet.new()
+    defp common_caster(value, alphabet \\ Aska.NanoId.alphabet()) do
+      if valid_alphabet?(value, alphabet),
+        do: {:ok, value},
+        else: {:error, :bad_alphabet}
+    end
+
+    defp valid_alphabet?(value, alphabet) do
+      value
+      |> string_to_set()
+      |> MapSet.subset?(alphabet |> string_to_set())
+    end
+
+    defp string_to_set(string) when is_binary(string) do
+      string
+      |> String.graphemes()
+      |> MapSet.new()
+    end
   end
 end

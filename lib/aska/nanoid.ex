@@ -1,97 +1,99 @@
-defmodule Aska.NanoId do
-  @moduledoc """
-  Provides a DSL module for generating NanoID:s on Ash resources.
-  """
+if Code.ensure_loaded?(Nanoid) do
+  defmodule Aska.NanoId do
+    @moduledoc """
+    Provides a DSL module for generating NanoID:s on Ash resources.
+    """
 
-  @default_quote_opts location: :keep, generated: true
+    @default_quote_opts location: :keep, generated: true
 
-  defp defaults() do
-    [
-      # Ash opts
-      allow_nil?: false,
-      default: &Aska.NanoId.generate/0,
-      description: "A NanoID string. They're easier to copy-paste and makes for nicer links.",
-      public?: false,
-      primary_key?: true,
-    ]
-  end
-
-  defp nanoid_block(field_name, opts) do
-    quote [{:bind_quoted, field_name: field_name, opts: opts} | @default_quote_opts] do
-      attribute unquote(field_name), :nanoid, unquote(opts)
+    defp defaults() do
+      [
+        # Ash opts
+        allow_nil?: false,
+        default: &Aska.NanoId.generate/0,
+        description: "A NanoID string. They're easier to copy-paste and makes for nicer links.",
+        public?: false,
+        primary_key?: true,
+      ]
     end
-  end
 
-  @doc """
-  Generates an `id` attribute of type `NanoID`, which is a string generated from
-  a pre-configured alphabet and size
-
-  The name of the field can be customized by passing an atom as the first
-  argument, `field_name`.
-  """
-  defmacro nanoid(field_name, opts) do
-    opts = Keyword.merge(defaults(), Macro.prewalk(opts, &Macro.expand(&1, __CALLER__)))
-
-    nanoid_block(field_name, opts)
-  end
-
-  @doc """
-  See `nanoid/2` for more information.
-  """
-  defmacro nanoid(field_name) when is_atom(field_name) do
-    quote @default_quote_opts do
-      nanoid unquote(field_name), []
+    defp nanoid_block(field_name, opts) do
+      quote [{:bind_quoted, field_name: field_name, opts: opts} | @default_quote_opts] do
+        attribute unquote(field_name), :nanoid, unquote(opts)
+      end
     end
-  end
 
-  defmacro nanoid(opts) when is_list(opts) do
-    quote @default_quote_opts do
-      nanoid :id, unquote(opts)
+    @doc """
+    Generates an `id` attribute of type `NanoID`, which is a string generated from
+    a pre-configured alphabet and size
+
+    The name of the field can be customized by passing an atom as the first
+    argument, `field_name`.
+    """
+    defmacro nanoid(field_name, opts) do
+      opts = Keyword.merge(defaults(), Macro.prewalk(opts, &Macro.expand(&1, __CALLER__)))
+
+      nanoid_block(field_name, opts)
     end
-  end
 
-  @doc """
-  See `nanoid/2` for more information.
-  """
-  defmacro nanoid() do
-    quote @default_quote_opts do
-      nanoid :id, []
+    @doc """
+    See `nanoid/2` for more information.
+    """
+    defmacro nanoid(field_name) when is_atom(field_name) do
+      quote @default_quote_opts do
+        nanoid unquote(field_name), []
+      end
     end
-  end
 
-  @doc false
-  defmacro __using__(_opts) do
-    id_module = __MODULE__
-
-    quote @default_quote_opts do
-      require unquote(id_module)
-      import unquote(id_module), only: [nanoid: 0, nanoid: 1, nanoid: 2]
+    defmacro nanoid(opts) when is_list(opts) do
+      quote @default_quote_opts do
+        nanoid :id, unquote(opts)
+      end
     end
-  end
 
-  ###
-  # Public interface
-  ###
+    @doc """
+    See `nanoid/2` for more information.
+    """
+    defmacro nanoid() do
+      quote @default_quote_opts do
+        nanoid :id, []
+      end
+    end
 
-  @default_alphabet "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ"
+    @doc false
+    defmacro __using__(_opts) do
+      id_module = __MODULE__
 
-  @alphabet Application.compile_env(:aska, :default_alphabet, @default_alphabet)
-  @default_size Application.compile_env(:aska, :default_size, 12)
+      quote @default_quote_opts do
+        require unquote(id_module)
+        import unquote(id_module), only: [nanoid: 0, nanoid: 1, nanoid: 2]
+      end
+    end
 
-  @doc "Returns the default alphabet used to generate NanoIDs."
-  def alphabet() do
-    @alphabet
-  end
+    ###
+    # Public interface
+    ###
 
-  @doc "Returns the default size used to generate NanoIDs."
-  def default_size() do
-    @default_size
-  end
+    @default_alphabet "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ"
 
-  @doc """
-  Generates a new `Nanoid` of the pre-configured length/size.
-  """
-  def generate(size \\ default_size(), alphabet \\ alphabet()) do
-    Nanoid.generate(size, alphabet)
+    @alphabet Application.compile_env(:aska, :default_alphabet, @default_alphabet)
+    @default_size Application.compile_env(:aska, :default_size, 12)
+
+    @doc "Returns the default alphabet used to generate NanoIDs."
+    def alphabet() do
+      @alphabet
+    end
+
+    @doc "Returns the default size used to generate NanoIDs."
+    def default_size() do
+      @default_size
+    end
+
+    @doc """
+    Generates a new `Nanoid` of the pre-configured length/size.
+    """
+    def generate(size \\ default_size(), alphabet \\ alphabet()) do
+      Nanoid.generate(size, alphabet)
+    end
   end
 end
