@@ -51,20 +51,16 @@ defmodule Aska.Timestamps do
     Aska.Timestamps.timestamp_block(name, set_defaults(opts))
   end
 
-  @spec set_defaults(opts :: Keyword.t()) :: Keyword.t()
-  defp set_defaults(opts) do
-    [
-      allow_nil?: false,
-      datetime_type: :utc_datetime_usec,
-      default: &DateTime.utc_now/0,
-      match_other_defaults?: false,
-      public?: false,
-      writable?: false,
-    ]
-    |> Keyword.merge(opts)
-  end
+  @doc """
+  Some useful helpers related to timestamp fields.
 
-  @doc false
+  ## Automatically imports the following:
+
+    - `deleted_at/1`
+    - `deleted_at/2`
+    - `timestamp/1`
+    - `timestamp/2`
+  """
   @spec __using__(Keyword.t()) :: Macro.t()
   defmacro __using__(opts \\ []) do
     module = __MODULE__
@@ -85,5 +81,22 @@ defmodule Aska.Timestamps do
       require unquote(module)
       import unquote(module), unquote(opts)
     end
+  end
+
+  # # #
+  # ! Private functions
+  # # #
+
+  @spec set_defaults(opts :: Keyword.t()) :: Keyword.t()
+  defp set_defaults(opts) do
+    [
+      allow_nil?: false,
+      datetime_type: :utc_datetime_usec,
+      default: &DateTime.utc_now/0,
+      match_other_defaults?: false,
+      public?: false,
+      writable?: false,
+    ]
+    |> Keyword.merge(opts)
   end
 end
