@@ -5,19 +5,19 @@ defmodule AskaTest.Domain do
 
   resources do
     resource CustomPrimaryKeyNameResource do
-      define :custom_resource_by_name, action: :get_by_name, args: [:name]
+      define :get_custom_resource_by_name, action: :get_by_name, args: [:name]
     end
 
     resource BelongsToResource do
-      define :belongs_to_resource_by_name, action: :get_by_name, args: [:name]
+      define :get_belongs_to_resource_by_name, action: :get_by_name, args: [:name]
     end
 
     resource NanoIdOptResource do
-      define :nano_id_opt_resource_by_name, action: :get_by_name, args: [:name]
+      define :get_nano_id_opt_resource_by_name, action: :get_by_name, args: [:name]
     end
 
     resource Resource do
-      define :resource_by_name,
+      define :get_resource_by_name,
         action: :get_by_name,
         args: [:name]
 

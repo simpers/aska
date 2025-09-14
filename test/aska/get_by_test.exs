@@ -21,7 +21,7 @@ defmodule Aska.GetByTest do
         [first | _] =
         generate_many(resource(), 10)
 
-      assert {:ok, _resource} = AskaTest.Domain.resource_by_name(first.name)
+      assert {:ok, _resource} = AskaTest.Domain.get_resource_by_name(first.name)
     end
   end
 end
