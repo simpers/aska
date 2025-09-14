@@ -18,9 +18,9 @@ defmodule Aska.Types.NanoId do
   #{Spark.Options.docs(@constraints)}
   """
 
-  ###
-  # Type Implementation
-  ###
+  # # #
+  # ! Type Implementation
+  # # #
 
   use Ash.Type
 
@@ -63,15 +63,17 @@ defmodule Aska.Types.NanoId do
     StreamData.repeatedly(&Aska.NanoId.generate/0)
   end
 
+  # # #
   # ! private functions
+  # # #
 
   defp common_caster(value, alphabet \\ Aska.NanoId.alphabet()) do
-    if validate_alphabet(value, alphabet),
+    if valid_alphabet?(value, alphabet),
       do: {:ok, value},
       else: {:error, :bad_alphabet}
   end
 
-  defp validate_alphabet(value, alphabet) do
+  defp valid_alphabet?(value, alphabet) do
     value
     |> string_to_set()
     |> MapSet.subset?(alphabet |> string_to_set())
