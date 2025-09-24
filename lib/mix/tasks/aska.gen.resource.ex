@@ -87,9 +87,18 @@ if Code.ensure_loaded?(Igniter) do
 
       resource_full = Igniter.Project.Module.parse(resource_name)
 
-      resource_short =
+      resource_split =
         resource_full
         |> Module.split()
+
+      app_root_module =
+        resource_split
+        |> List.first()
+        |> List.wrap()
+        |> Module.concat()
+
+      resource_short =
+        resource_split
         |> List.last()
         |> List.wrap()
         |> Module.concat()
@@ -121,6 +130,7 @@ if Code.ensure_loaded?(Igniter) do
 
       test_params = [
         module_name: "#{resource_full}Test" |> String.to_atom(),
+        app_root_module: app_root_module,
         domain: domain,
         domain_alias: domain_short,
         resource: resource_full,
@@ -158,6 +168,7 @@ if Code.ensure_loaded?(Igniter) do
 
       test_content =
         @resource_test_template_content
+        |> String.replace("<APP_ROOT_MODULE>", p!(params, :app_root_module))
         |> String.replace("<DOMAIN>", p!(params, :domain))
         |> String.replace("<DOMAIN_ALIAS>", p!(params, :domain_alias))
         |> String.replace("<RESOURCE_ALIAS>", p!(params, :resource_alias))

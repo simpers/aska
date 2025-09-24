@@ -4,7 +4,7 @@ use Flex.DataCase, async: true
 
 import ExUnitProperties
 
-import FlexTest.Generator
+import <APP_ROOT_MODULE>Test.Generator
 
 alias Ash.Generator
 
