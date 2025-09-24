@@ -34,6 +34,7 @@ defmodule Aska.MixProject do
       {:ash, "~> 3.0"},
 
       # data
+      {:ecto_sql, "~> 3.13", optional: true},
       {:nanoid, "~> 2.1", optional: true},
 
       # tools & test
@@ -41,8 +42,9 @@ defmodule Aska.MixProject do
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:ex_doc, "~> 0.31", only: [:dev], runtime: false},
       {:faker, "~> 0.18.0", only: [:test]},
-      {:git_ops, "~> 2.6", only: [:dev], runtime: false, optional: true},
       {:freedom_formatter, "~> 2.1", only: [:dev, :test], runtime: false},
+      {:git_ops, "~> 2.6", only: [:dev], runtime: false, optional: true},
+      {:igniter, "~> 0.6", only: [:dev, :test], runtime: false, optional: true},
       {:sourceror, "~> 1.9", only: [:dev, :test]},
     ]
   end
