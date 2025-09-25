@@ -119,6 +119,7 @@ if Code.ensure_loaded?(Igniter) do
       plural_name = String.to_atom("#{resource_atom_short}s")
 
       create_params = [
+        app_root_module: app_root_module,
         module_name: resource_full,
         domain: domain,
         plural_name: plural_name,
@@ -129,8 +130,8 @@ if Code.ensure_loaded?(Igniter) do
       ]
 
       test_params = [
-        module_name: "#{resource_full}Test" |> String.to_atom(),
         app_root_module: app_root_module,
+        module_name: "#{resource_full}Test" |> String.to_atom(),
         domain: domain,
         domain_alias: domain_short,
         resource: resource_full,
@@ -148,6 +149,7 @@ if Code.ensure_loaded?(Igniter) do
 
       resource_content =
         @resource_template_content
+        |> String.replace("<APP_ROOT_MODULE>", p!(params, :app_root_module))
         |> String.replace("<MODULE_NAME>", p!(params, :module_name))
         |> String.replace("<DOMAIN>", p!(params, :domain))
         |> String.replace("<AUTHORIZERS>", p!(params, :authorizers))

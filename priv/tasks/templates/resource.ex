@@ -2,7 +2,7 @@
 A generated moduledoc block for `<MODULE_NAME>`
 """
 
-use Flex.Resource,
+use <APP_ROOT_MODULE>.Resource,
   domain: <DOMAIN>,
   authorizers: <AUTHORIZERS>,
   extensions: <EXTENSIONS>

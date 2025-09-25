@@ -1,6 +1,6 @@
 @moduledoc false
 
-use Flex.DataCase, async: true
+use <APP_ROOT_MODULE>.DataCase, async: true
 
 import ExUnitProperties
 
