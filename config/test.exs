@@ -9,6 +9,8 @@ config :aska,
 config :ash,
   custom_types: [
     nanoid: Aska.Types.NanoId,
+    timestamptz: AshPostgres.Timestamptz,
+    timestamptz_usec: AshPostgres.TimestamptzUsec,
   ],
   known_types: [
     Aska.Types.NanoId,

@@ -6,6 +6,7 @@ defmodule Resource do
     data_layer: AshPostgres.DataLayer,
     extensions: []
 
+  use Aska.CheatSheet
   use Aska.GetBy
   use Aska.GetById
   use Aska.ListActions
@@ -31,6 +32,14 @@ defmodule Resource do
     attribute :name, :string, public?: true, allow_nil?: false
     attribute :one, :string, public?: true, allow_nil?: true
     attribute :two, :string, public?: true, allow_nil?: true
+
+    string :four, allow_nil?: true
+
+    tz :tz
+    tz_usec :tz_usec
+
+    tz! :tz_req, default: &DateTime.utc_now/0
+    tz_usec! :tz_usec_req, default: &DateTime.utc_now/0
   end
 
   identities do

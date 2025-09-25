@@ -38,7 +38,7 @@ defmodule Aska.MixProject do
       {:nanoid, "~> 2.1", optional: true},
 
       # tools & test
-      {:ash_postgres, "~> 2.4", only: [:test]},
+      {:ash_postgres, "~> 2.6", only: [:dev, :test], optional: true},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:ex_doc, "~> 0.31", only: [:dev], runtime: false},
       {:faker, "~> 0.18.0", only: [:test]},
