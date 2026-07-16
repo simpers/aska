@@ -14,7 +14,7 @@ defmodule Aska.Utils.MacroHelpers do
 
   @doc "Performs a prewalk, expanding once"
   def prew_once(opts, caller, default \\ []) do
-    prew(opts, caller, &Macro.expand_once/2, default)
+    prew(opts, caller, default, &Macro.expand_once/2)
   end
 
   @doc false

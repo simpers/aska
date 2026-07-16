@@ -4,6 +4,8 @@ defmodule Aska.CheatSheet do
   things more neatly
   """
 
+  use Aska.Utils.MacroHelpers
+
   @optional_opts [
     allow_nil?: true,
     public?: true,
@@ -99,18 +101,6 @@ defmodule Aska.CheatSheet do
       true ->
         nil
     end
-  end
-
-  @doc """
-  Performs a prewalk, expanding completely, merging the result with `default`
-  """
-  def prew(opts, caller, default, fun \\ &Macro.expand/2) do
-    Keyword.merge(default, Macro.prewalk(opts, &fun.(&1, caller)))
-  end
-
-  @doc "Performs a prewalk, expanding once"
-  def prew_once(opts, caller, default) do
-    prew(opts, caller, &Macro.expand_once/2, default)
   end
 
   @doc """
