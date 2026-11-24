@@ -10,7 +10,6 @@ defmodule Aska.MixProject do
       start_permanent: Mix.env() == :prod,
       deps: deps(),
       aliases: aliases(),
-      preferred_cli_env: preferred_cli_env(),
     ]
   end
 
@@ -21,6 +20,12 @@ defmodule Aska.MixProject do
       _ -> []
     end
     |> Keyword.merge(extra_applications: [:logger])
+  end
+
+  def cli() do
+    [
+      preferred_envs: ["test.format": :test],
+    ]
   end
 
   # Specifies which paths to compile per environment.
@@ -56,12 +61,6 @@ defmodule Aska.MixProject do
       "test.db": ["ecto.drop --quiet", "ecto.setup"],
       test: ["test.db", "test"],
       "test.format": ["format test/*"],
-    ]
-  end
-
-  defp preferred_cli_env() do
-    [
-      "test.format": :test,
     ]
   end
 end
