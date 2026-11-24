@@ -3,12 +3,11 @@ defmodule Aska.GetRandom do
   Adds a read action called `:get_random`
   """
 
-  defmacro get_random() do
-    get_random_block()
-  end
-
+  @doc """
+  Returns the actual code block that declares the read action
+  """
   def get_random_block() do
-    quote do
+    quote generated: true, location: :keep do
       read :get_random do
         get? true
 
@@ -19,6 +18,14 @@ defmodule Aska.GetRandom do
         end
       end
     end
+  end
+
+  @doc """
+  Adds a read action called `:get_random`, that will sort with the `"RANDOM()"`
+  function in a fragment, limiting the result to `1` and returning that.
+  """
+  defmacro get_random() do
+    get_random_block()
   end
 
   @doc """
