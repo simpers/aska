@@ -41,7 +41,7 @@ defmodule Aska.MixProject do
       {:ash_postgres, "~> 2.6", only: [:dev, :test], optional: true},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:ex_doc, "~> 0.31", only: [:dev], runtime: false},
-      {:faker, "~> 0.18.0", only: [:test]},
+      {:faker, "~> 0.19", only: [:test]},
       {:freedom_formatter, "~> 2.1", only: [:dev, :test], runtime: false},
       {:git_ops, "~> 2.6", only: [:dev], runtime: false, optional: true},
       {:igniter, "~> 0.6", only: [:dev, :test], runtime: false, optional: true},
