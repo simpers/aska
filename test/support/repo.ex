@@ -10,6 +10,7 @@ defmodule AskaTest.Repo do
       "citext",
       "pg_trgm",
       "uuid-ossp",
+      Aska.Types.NanoId.PsqlExtension,
     ]
   end
 

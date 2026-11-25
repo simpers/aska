@@ -1,9 +1,10 @@
 {
-  "ash_functions_version": 5,
+  "ash_functions_version": 6,
   "installed": [
     "ash-functions",
     "citext",
     "pg_trgm",
-    "uuid-ossp"
+    "uuid-ossp",
+    "aska_nanoid_v1"
   ]
 }
