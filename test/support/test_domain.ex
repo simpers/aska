@@ -33,6 +33,8 @@ defmodule AskaTest.Domain do
     end
 
     resource SearchResource do
+      define :create_search_resource, action: :create
+      define :get_random_search_resource, action: :get_random
       define :search_search_resources, action: :search, args: [:query]
     end
   end

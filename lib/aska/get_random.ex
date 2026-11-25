@@ -12,6 +12,8 @@ defmodule Aska.GetRandom do
         get? true
 
         prepare fn query, _ctx ->
+          require Ash.Sort
+
           query
           |> Ash.Query.sort(Ash.Sort.expr_sort(fragment("RANDOM()")))
           |> Ash.Query.limit(1)

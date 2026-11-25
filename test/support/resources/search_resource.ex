@@ -7,6 +7,7 @@ defmodule SearchResource do
 
   use Aska.GetBy
   use Aska.GetById
+  use Aska.GetRandom
   use Aska.NanoId
   use Aska.Search
 
@@ -14,6 +15,7 @@ defmodule SearchResource do
     defaults [:read, :destroy, create: :*, update: :*]
 
     get_by :given_names
+    get_random()
 
     search_action :search
   end
@@ -35,6 +37,8 @@ defmodule SearchResource do
       public? true
       allow_nil? false
     end
+
+    timestamps()
   end
 
   calculations do
@@ -50,6 +54,6 @@ defmodule SearchResource do
   postgres do
     repo AskaTest.Repo
 
-    table "belongs_to_resources"
+    table "search_resources"
   end
 end
