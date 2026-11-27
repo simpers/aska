@@ -9,6 +9,21 @@ if Code.ensure_loaded?(Nanoid) do
         type: :non_neg_integer,
         doc: "Enforces a minimum length on the value",
       ],
+      generated_by: [
+        type: {:in, [:elixir, :database]},
+        default: :elixir,
+        doc: """
+        Where the value is generated. `:database` leaves it to Postgres, which
+        `Aska.NanoId.Extension` sets up; see `Aska.NanoId.nanoid/2`.
+        """,
+      ],
+      retries: [
+        type: :non_neg_integer,
+        doc: """
+        With `generated_by: :database`: generate again when the value is
+        already taken, and warn when that took more than this many retries.
+        """,
+      ],
     ]
 
     @moduledoc """

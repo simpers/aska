@@ -1,0 +1,52 @@
+{
+  "attributes": [
+    {
+      "allow_nil?": false,
+      "default": "nil",
+      "generated?": true,
+      "precision": null,
+      "primary_key?": true,
+      "references": null,
+      "scale": null,
+      "size": null,
+      "source": "id",
+      "type": "text"
+    },
+    {
+      "allow_nil?": false,
+      "default": "nil",
+      "generated?": false,
+      "precision": null,
+      "primary_key?": false,
+      "references": null,
+      "scale": null,
+      "size": null,
+      "source": "name",
+      "type": "text"
+    }
+  ],
+  "base_filter": null,
+  "check_constraints": [],
+  "create_table_options": null,
+  "custom_indexes": [],
+  "custom_statements": [
+    {
+      "code?": false,
+      "down": "DROP TRIGGER IF EXISTS \"database_nanoid_retry_resources_id_nanoid\" ON \"database_nanoid_retry_resources\"",
+      "global?": null,
+      "name": "id_nanoid_trigger",
+      "up": "CREATE TRIGGER \"database_nanoid_retry_resources_id_nanoid\"\nBEFORE INSERT ON \"database_nanoid_retry_resources\"\nFOR EACH ROW EXECUTE FUNCTION nanoid_generate('id', '4')\n"
+    }
+  ],
+  "has_create_action": true,
+  "hash": "7D096976F13B2881A05B504C7DC187356872F7E15D838543EB0CCE5C1DBA1308",
+  "identities": [],
+  "multitenancy": {
+    "attribute": null,
+    "global": null,
+    "strategy": null
+  },
+  "repo": "Elixir.AskaTest.Repo",
+  "schema": null,
+  "table": "database_nanoid_retry_resources"
+}

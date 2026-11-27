@@ -32,6 +32,14 @@ defmodule AskaTest.Domain do
         args: [:ids]
     end
 
+    resource DatabaseNanoIdResource do
+      define :create_database_nanoid_resource, action: :create
+    end
+
+    resource DatabaseNanoIdRetryResource do
+      define :create_database_nanoid_retry_resource, action: :create
+    end
+
     resource SearchResource do
       define :create_search_resource, action: :create
       define :get_random_search_resource, action: :get_random
