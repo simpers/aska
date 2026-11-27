@@ -24,7 +24,14 @@ be found at <https://hexdocs.pm/aska>.
 `priv/harness.exs` declares what Aska adds to projects managed by
 `simpers_harness`: `:aska` in the formatter's `import_deps`, and, when `nanoid`
 is a dependency, `Aska.Types.NanoId` registered as Ash's `:nanoid` custom type
-and listed in its `known_types`. With `ash_postgres` as well, it declares
-`Aska.Types.NanoId.PsqlExtension` for the repos' `installed_extensions/0`,
-which installs the `nanoid()` function in Postgres.
+and listed in its `known_types`.
+
+## Installer
+
+`mix aska.install` makes the changes to a project's code that Aska needs, and
+`mix igniter.install aska` runs it after adding the dependency. With `nanoid`
+as a dependency, it adds `Aska.Types.NanoId.PsqlExtension` to the
+`installed_extensions/0` of every AshPostgres repo; the migration that
+`mix ash_postgres.generate_migrations` then writes creates the `nanoid()`
+function in Postgres. It only adds what is missing, so it is safe to run again.
 
