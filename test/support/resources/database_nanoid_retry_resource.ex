@@ -6,14 +6,12 @@ defmodule DatabaseNanoIdRetryResource do
     data_layer: AshPostgres.DataLayer,
     extensions: [Aska.NanoId.Extension]
 
-  use Aska.NanoId
-
   actions do
     defaults [:read, create: :*]
   end
 
   attributes do
-    nanoid generated_by: :database, retries: 4
+    nanoid retries: 4
 
     attribute :name, :string, public?: true, allow_nil?: false
   end

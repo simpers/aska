@@ -6,6 +6,8 @@ defmodule Aska.Types.NanoId.PsqlExtensionTest do
   alias Aska.NanoId
   alias Aska.Types.NanoId.PsqlExtension
 
+  doctest PsqlExtension
+
   defp nanoid(sql, params \\ []) do
     %{rows: [[id]]} = Repo.query!(sql, params)
     id
@@ -15,24 +17,27 @@ defmodule Aska.Types.NanoId.PsqlExtensionTest do
 
   describe "extension/0" do
     test "names the extension and its version" do
-      assert {"aska_nanoid", 2, install, uninstall} = PsqlExtension.extension()
+      assert {"aska_nanoid", 1, install, uninstall} = PsqlExtension.extension()
       assert install.(0) =~ "CREATE OR REPLACE FUNCTION nanoid("
       assert install.(0) =~ "CREATE OR REPLACE FUNCTION nanoid_generate()"
-      assert uninstall.(2) =~ "DROP FUNCTION IF EXISTS nanoid(int, text, float)"
+      assert uninstall.(1) =~ "DROP FUNCTION IF EXISTS nanoid(int, text)"
     end
 
-    test "upgrades version 1 with the trigger function only" do
+    test "gives nanoid() no defaults" do
       {_name, _version, install, _uninstall} = PsqlExtension.extension()
 
-      assert install.(1) =~ "CREATE OR REPLACE FUNCTION nanoid_generate()"
-      refute install.(1) =~ "CREATE OR REPLACE FUNCTION nanoid("
+      refute install.(0) =~ "DEFAULT"
     end
   end
 
-  describe "nanoid() in Postgres" do
-    test "generates with the size and alphabet Aska.NanoId uses" do
+  describe "call/2" do
+    test "passes the size and alphabet Aska.NanoId uses" do
+      assert PsqlExtension.call() == "nanoid(#{NanoId.default_size()}, '#{NanoId.alphabet()}')"
+    end
+
+    test "generates what Aska.Types.NanoId accepts" do
       for _ <- 1..50 do
-        id = nanoid("SELECT nanoid()")
+        id = nanoid("SELECT #{PsqlExtension.call()}")
 
         assert String.length(id) == NanoId.default_size()
         assert MapSet.subset?(characters(id), characters(NanoId.alphabet()))
@@ -40,6 +45,14 @@ defmodule Aska.Types.NanoId.PsqlExtensionTest do
       end
     end
 
+    test "refuses an alphabet that would end the SQL literal" do
+      assert_raise ArgumentError, ~r/cannot be written into a migration/, fn ->
+        PsqlExtension.call(4, "a'b")
+      end
+    end
+  end
+
+  describe "nanoid() in Postgres" do
     test "takes a size and an alphabet" do
       id = nanoid("SELECT nanoid($1, $2)", [30, "ab"])
 
@@ -47,9 +60,15 @@ defmodule Aska.Types.NanoId.PsqlExtensionTest do
       assert MapSet.subset?(characters(id), characters("ab"))
     end
 
+    test "has no defaults to fall back on" do
+      assert_raise Postgrex.Error, ~r/function nanoid\(\) does not exist/, fn ->
+        Repo.query!("SELECT nanoid()")
+      end
+    end
+
     test "rejects a size under 1" do
       assert_raise Postgrex.Error, ~r/size must be defined and greater than 0/, fn ->
-        Repo.query!("SELECT nanoid(0)")
+        Repo.query!("SELECT nanoid(0, 'ab')")
       end
     end
   end

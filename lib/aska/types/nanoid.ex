@@ -10,19 +10,22 @@ if Code.ensure_loaded?(Nanoid) do
         doc: "Enforces a minimum length on the value",
       ],
       generated_by: [
-        type: {:in, [:elixir, :database]},
-        default: :elixir,
+        type: {:in, [:auto, :elixir, :data_layer]},
         doc: """
-        Where the value is generated. `:database` leaves it to Postgres, which
-        `Aska.NanoId.Extension` sets up; see `Aska.NanoId.nanoid/2`.
+        Where the value is generated. Set by `nanoid` of
+        `Aska.NanoId.Extension`, which also acts on it.
         """,
       ],
       retries: [
         type: :non_neg_integer,
         doc: """
-        With `generated_by: :database`: generate again when the value is
-        already taken, and warn when that took more than this many retries.
+        When the data layer generates: generate again when the value is
+        already taken, and report when that took more than this many retries.
         """,
+      ],
+      size: [
+        type: :pos_integer,
+        doc: "The number of characters of a generated value.",
       ],
     ]
 

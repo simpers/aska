@@ -15,14 +15,12 @@ if Code.ensure_loaded?(Nanoid) and Code.ensure_loaded?(AshPostgres.CustomExtensi
 
     And run `mix ash_postgres.generate_migrations` to generate the migration.
 
-    The function is `nanoid(size, alphabet, additionalBytesFactor)`, where
-    every argument is optional. The defaults of `size` and `alphabet` are the
-    ones `Aska.NanoId` generates with (see `Aska.NanoId.default_size/0` and
-    `Aska.NanoId.alphabet/0`), so a NanoID looks the same wherever it was
-    made. They are written into the migration when it is generated, so a
-    later change to `:default_size` or `:default_alphabet` in the config does
-    not reach the database by itself: write a migration that creates the
-    function again, or pass the arguments in the call.
+    The function is `nanoid(size, alphabet)`, and neither argument has a
+    default. What calls it says how long the ID is and what it is made of:
+    `Aska.NanoId.Extension` writes both into the column default or the
+    trigger of every resource, so a change to a size or to the alphabet shows
+    up in the next `mix ash_postgres.generate_migrations` instead of being
+    hidden in the function. `call/2` builds such a call.
 
     The function needs `gen_random_bytes()`, so the migration also installs
     the `pgcrypto` extension.
@@ -30,7 +28,7 @@ if Code.ensure_loaded?(Nanoid) and Code.ensure_loaded?(AshPostgres.CustomExtensi
     The SQL is that of [nanoid-postgres](https://github.com/viascom/nanoid-postgres).
     """
 
-    use AshPostgres.CustomExtension, name: "aska_nanoid", latest_version: 2
+    use AshPostgres.CustomExtension, name: "aska_nanoid", latest_version: 1
 
     # A trigger gives up when this many generated IDs in a row were taken.
     @max_attempts 64
@@ -49,31 +47,53 @@ if Code.ensure_loaded?(Nanoid) and Code.ensure_loaded?(AshPostgres.CustomExtensi
 
     @impl AshPostgres.CustomExtension
     def install(0) do
-      size = Aska.NanoId.default_size()
-      alphabet = safe_alphabet!(Aska.NanoId.alphabet())
-
       """
       execute("CREATE EXTENSION IF NOT EXISTS pgcrypto")
 
       #{nanoid_optimized()}
 
-      #{nanoid(size, alphabet, @additional_bytes_factor)}
+      #{nanoid(@additional_bytes_factor)}
 
       #{nanoid_generate()}
       """
-    end
-
-    def install(1) do
-      nanoid_generate()
     end
 
     @impl AshPostgres.CustomExtension
     def uninstall(_version) do
       """
       execute("DROP FUNCTION IF EXISTS nanoid_generate()")
-      execute("DROP FUNCTION IF EXISTS nanoid(int, text, float)")
+      execute("DROP FUNCTION IF EXISTS nanoid(int, text)")
       execute("DROP FUNCTION IF EXISTS nanoid_optimized(int, text, int, int)")
       """
+    end
+
+    @doc """
+    The SQL call that generates a NanoID of `size` characters of `alphabet`.
+
+        iex> Aska.Types.NanoId.PsqlExtension.call(4, "ab")
+        "nanoid(4, 'ab')"
+    """
+    @spec call(pos_integer(), String.t()) :: String.t()
+    def call(size \\ Aska.NanoId.default_size(), alphabet \\ Aska.NanoId.alphabet())
+        when is_integer(size) and size > 0 do
+      "nanoid(#{size}, '#{safe_alphabet!(alphabet)}')"
+    end
+
+    @doc """
+    The arguments of the `nanoid_generate()` trigger function, as SQL: the
+    column to fill, the number of retries after which finding a free ID is
+    worth a warning, and the size and alphabet of the ID.
+    """
+    @spec trigger_arguments(atom() | String.t(), non_neg_integer(), pos_integer(), String.t()) ::
+            String.t()
+    def trigger_arguments(
+          column,
+          retries,
+          size \\ Aska.NanoId.default_size(),
+          alphabet \\ Aska.NanoId.alphabet()
+        )
+        when is_integer(retries) and retries >= 0 and is_integer(size) and size > 0 do
+      "'#{column}', '#{retries}', '#{size}', '#{safe_alphabet!(alphabet)}'"
     end
 
     # # #
@@ -137,10 +157,8 @@ if Code.ensure_loaded?(Nanoid) and Code.ensure_loaded?(AshPostgres.CustomExtensi
       """
     end
 
-    # The `BEFORE INSERT` trigger function behind `nanoid generated_by:
-    # :database, retries: n`. Its arguments are the column, the number of
-    # retries after which finding a free ID is worth a warning, and optionally
-    # a size and an alphabet other than `nanoid()`'s defaults.
+    # The `BEFORE INSERT` trigger function behind `nanoid retries: n`. Its
+    # arguments are those of `trigger_arguments/4`.
     #
     # It only fills in a column that is NULL: an ID the insert provides is
     # left alone, for the primary key to judge.
@@ -164,11 +182,7 @@ if Code.ensure_loaded?(Nanoid) and Code.ensure_loaded?(AshPostgres.CustomExtensi
           END IF;
 
           LOOP
-              candidate := CASE
-                  WHEN TG_NARGS > 3 THEN nanoid(TG_ARGV[2]::int, TG_ARGV[3])
-                  WHEN TG_NARGS > 2 THEN nanoid(TG_ARGV[2]::int)
-                  ELSE nanoid()
-              END;
+              candidate := nanoid(TG_ARGV[2]::int, TG_ARGV[3]);
 
               EXECUTE format(
                   'SELECT EXISTS (SELECT 1 FROM %I.%I WHERE %I = $1)',
@@ -198,13 +212,14 @@ if Code.ensure_loaded?(Nanoid) and Code.ensure_loaded?(AshPostgres.CustomExtensi
     end
 
     # Checks its arguments, works out the mask and step, and generates the ID.
-    defp nanoid(size, alphabet, additional_bytes_factor) do
+    # The additional bytes factor only tunes how many random bytes are
+    # fetched at a time, not what the ID looks like, so it is not an argument.
+    defp nanoid(additional_bytes_factor) do
       """
       execute(\"\"\"
       CREATE OR REPLACE FUNCTION nanoid(
-          size int DEFAULT #{size},
-          alphabet text DEFAULT '#{alphabet}',
-          additionalBytesFactor float DEFAULT #{additional_bytes_factor}
+          size int,
+          alphabet text
       )
           RETURNS text
           LANGUAGE plpgsql
@@ -213,10 +228,11 @@ if Code.ensure_loaded?(Nanoid) and Code.ensure_loaded?(AshPostgres.CustomExtensi
       AS
       $$
       DECLARE
-          alphabetArray  text[];
-          alphabetLength int := 64;
-          mask           int := 63;
-          step           int := 34;
+          additionalBytesFactor float := #{additional_bytes_factor};
+          alphabetArray         text[];
+          alphabetLength        int := 64;
+          mask                  int := 63;
+          step                  int := 34;
       BEGIN
           IF size IS NULL OR size < 1 THEN
               RAISE EXCEPTION 'The size must be defined and greater than 0!';
@@ -224,10 +240,6 @@ if Code.ensure_loaded?(Nanoid) and Code.ensure_loaded?(AshPostgres.CustomExtensi
 
           IF alphabet IS NULL OR length(alphabet) = 0 OR length(alphabet) > 255 THEN
               RAISE EXCEPTION 'The alphabet can''t be undefined, zero or bigger than 255 symbols!';
-          END IF;
-
-          IF additionalBytesFactor IS NULL OR additionalBytesFactor < 1 THEN
-              RAISE EXCEPTION 'The additional bytes factor can''t be less than 1!';
           END IF;
 
           alphabetArray := regexp_split_to_array(alphabet, '');

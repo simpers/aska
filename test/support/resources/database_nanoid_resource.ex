@@ -6,14 +6,12 @@ defmodule DatabaseNanoIdResource do
     data_layer: AshPostgres.DataLayer,
     extensions: [Aska.NanoId.Extension]
 
-  use Aska.NanoId
-
   actions do
     defaults [:read, create: :*]
   end
 
   attributes do
-    nanoid generated_by: :database
+    nanoid()
 
     attribute :name, :string, public?: true, allow_nil?: false
   end

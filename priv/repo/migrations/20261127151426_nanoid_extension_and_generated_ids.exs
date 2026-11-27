@@ -1,4 +1,4 @@
-defmodule AskaTest.Repo.Migrations.NanoidExtensionAndSearchResources do
+defmodule AskaTest.Repo.Migrations.NanoidExtensionAndGeneratedIds do
   @moduledoc """
   Updates resources based on their most recent snapshots.
 
@@ -8,6 +8,19 @@ defmodule AskaTest.Repo.Migrations.NanoidExtensionAndSearchResources do
   use Ecto.Migration
 
   def up do
+    create table(:sized_nanoid_resources, primary_key: false) do
+      add(:id, :text,
+        null: false,
+        default:
+          fragment("nanoid(16, '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ')"),
+        primary_key: true
+      )
+
+      add(:code, :text, null: false)
+      add(:name, :text, null: false)
+      add(:other_id, :text)
+    end
+
     create table(:search_resources, primary_key: false) do
       add(:id, :text, null: false, primary_key: true)
       add(:given_names, :text, null: false)
@@ -41,6 +54,22 @@ defmodule AskaTest.Repo.Migrations.NanoidExtensionAndSearchResources do
       modify(:tz_req, :timestamptz, default: fragment("now()"))
     end
 
+    create table(:database_nanoid_retry_resources, primary_key: false) do
+      add(:id, :text, null: false, primary_key: true)
+      add(:name, :text, null: false)
+    end
+
+    create table(:database_nanoid_resources, primary_key: false) do
+      add(:id, :text,
+        null: false,
+        default:
+          fragment("nanoid(12, '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ')"),
+        primary_key: true
+      )
+
+      add(:name, :text, null: false)
+    end
+
     alter table(:belongs_to_resources) do
       remove(:email)
       remove(:family_names)
@@ -67,9 +96,19 @@ defmodule AskaTest.Repo.Migrations.NanoidExtensionAndSearchResources do
         name: "belongs_to_resources_given_names_index"
       )
     )
+
+    execute("""
+    CREATE TRIGGER "database_nanoid_retry_resources_id_nanoid"
+    BEFORE INSERT ON "database_nanoid_retry_resources"
+    FOR EACH ROW EXECUTE FUNCTION nanoid_generate('id', '4', '12', '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ')
+    """)
   end
 
   def down do
+    execute("""
+    DROP TRIGGER IF EXISTS "database_nanoid_retry_resources_id_nanoid" ON "database_nanoid_retry_resources"
+    """)
+
     create unique_index(:belongs_to_resources, [:given_names],
              name: "belongs_to_resources_given_names_index"
            )
@@ -90,6 +129,10 @@ defmodule AskaTest.Repo.Migrations.NanoidExtensionAndSearchResources do
       add(:family_names, :text)
       add(:email, :text)
     end
+
+    drop(table(:database_nanoid_resources))
+
+    drop(table(:database_nanoid_retry_resources))
 
     alter table(:resources) do
       modify(:tz_req, :timestamptz, default: fragment("(now() AT TIME ZONE 'utc')"))
@@ -112,5 +155,7 @@ defmodule AskaTest.Repo.Migrations.NanoidExtensionAndSearchResources do
     )
 
     drop(table(:search_resources))
+
+    drop(table(:sized_nanoid_resources))
   end
 end

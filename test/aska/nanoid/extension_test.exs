@@ -27,60 +27,106 @@ defmodule Aska.NanoId.ExtensionTest do
     for %{severity: "WARNING", message: message} <- messages, do: message
   end
 
-  describe "nanoid generated_by: :database" do
-    test "declares an attribute the database generates" do
-      assert %{generated?: true, default: nil, writable?: false, allow_nil?: false} =
-               Info.attribute(DatabaseNanoIdResource, :id)
+  defp compile(source) do
+    Code.eval_string("""
+    defmodule Aska.NanoId.ExtensionTest.Compiled#{System.unique_integer([:positive])} do
+      use Ash.Resource, domain: nil, extensions: [Aska.NanoId.Extension]
+
+      attributes do
+        #{source}
+      end
+    end
+    """)
+  end
+
+  describe "nanoid" do
+    test "declares a private, non-nil primary key called id" do
+      assert %{
+               type: Aska.Types.NanoId,
+               primary_key?: true,
+               public?: false,
+               allow_nil?: false,
+               writable?: true,
+             } = Info.attribute(DatabaseNanoIdResource, :id)
     end
 
-    test "is a column default without retries, and a trigger with them" do
+    test "takes a name and the options of an attribute" do
+      assert %{primary_key?: false, public?: false} = Info.attribute(SizedNanoIdResource, :code)
+    end
+
+    test "leaves it to the data layer on a resource that uses AshPostgres" do
+      assert %{generated?: true, default: nil, constraints: constraints} =
+               Info.attribute(DatabaseNanoIdResource, :id)
+
+      assert constraints[:generated_by] == :data_layer
+    end
+
+    test "generates in Elixir on a resource that does not" do
+      assert %{generated?: false, default: default, constraints: constraints} =
+               Info.attribute(EtsNanoIdResource, :id)
+
+      assert default == (&NanoId.generate/0)
+      assert constraints[:generated_by] == :elixir
+    end
+
+    test "generates in Elixir when told to, at the size it is given" do
+      assert %{generated?: false, default: {NanoId, :generate, [8]}} =
+               Info.attribute(SizedNanoIdResource, :code)
+    end
+
+    test "passes the size and alphabet in the column default" do
       assert AshPostgres.DataLayer.Info.migration_defaults(DatabaseNanoIdResource) ==
-               [id: ~S[fragment("nanoid()")]]
+               [id: ~s[fragment("nanoid(#{NanoId.default_size()}, '#{NanoId.alphabet()}')")]]
+
+      assert AshPostgres.DataLayer.Info.migration_defaults(SizedNanoIdResource) ==
+               [id: ~s[fragment("nanoid(16, '#{NanoId.alphabet()}')")]]
 
       assert AshPostgres.DataLayer.Info.custom_statements(DatabaseNanoIdResource) == []
+    end
 
+    test "is a trigger instead of a column default with retries" do
       assert AshPostgres.DataLayer.Info.migration_defaults(DatabaseNanoIdRetryResource) == []
 
       assert [%{name: :id_nanoid_trigger, up: up}] =
                AshPostgres.DataLayer.Info.custom_statements(DatabaseNanoIdRetryResource)
 
-      assert up =~ "EXECUTE FUNCTION nanoid_generate('id', '4')"
+      assert up =~
+               "EXECUTE FUNCTION nanoid_generate('id', '4', '#{NanoId.default_size()}', '#{NanoId.alphabet()}')"
     end
 
-    test "refuses a resource that does not use AshPostgres" do
+    test "leaves a plain attribute of the type alone" do
+      assert %{type: Aska.Types.NanoId, default: nil, generated?: false, allow_nil?: true} =
+               Info.attribute(SizedNanoIdResource, :other_id)
+    end
+
+    test "refuses the data layer on a resource that does not use AshPostgres" do
       assert_raise Spark.Error.DslError, ~r/needs the resource to use `AshPostgres.DataLayer`/, fn ->
-        defmodule NotPostgres do
-          @moduledoc false
-
-          use Ash.Resource, domain: nil, extensions: [Aska.NanoId.Extension]
-
-          use Aska.NanoId
-
-          attributes do
-            nanoid generated_by: :database
-          end
-        end
+        compile("nanoid generated_by: :data_layer")
       end
     end
 
     test "refuses retries when Elixir generates" do
-      assert_raise ArgumentError, ~r/`:retries` needs `generated_by: :database`/, fn ->
-        Code.eval_string("""
-        defmodule ElixirRetries do
-          use Ash.Resource, domain: nil
-
-          use Aska.NanoId
-
-          attributes do
-            nanoid retries: 4
-          end
-        end
-        """)
+      assert_raise Spark.Error.DslError, ~r/`:retries` needs the data layer/, fn ->
+        compile("nanoid retries: 4")
       end
     end
   end
 
   describe "creating through Ash" do
+    test "generates in Elixir on a resource without AshPostgres" do
+      assert {:ok, %EtsNanoIdResource{id: id}} = Domain.create_ets_nanoid_resource(%{name: "one"})
+
+      assert_nanoid(id)
+    end
+
+    test "generates each ID at its own size" do
+      assert {:ok, %SizedNanoIdResource{id: id, code: code}} =
+               Domain.create_sized_nanoid_resource(%{name: "one"})
+
+      assert String.length(id) == 16
+      assert String.length(code) == 8
+    end
+
     test "returns the ID the column default generated" do
       assert {:ok, %DatabaseNanoIdResource{id: id}} =
                Domain.create_database_nanoid_resource(%{name: "one"})

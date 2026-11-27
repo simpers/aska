@@ -5,6 +5,6 @@
     "citext",
     "pg_trgm",
     "uuid-ossp",
-    "aska_nanoid_v2"
+    "aska_nanoid_v1"
   ]
 }

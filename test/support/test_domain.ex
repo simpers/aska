@@ -40,6 +40,14 @@ defmodule AskaTest.Domain do
       define :create_database_nanoid_retry_resource, action: :create
     end
 
+    resource SizedNanoIdResource do
+      define :create_sized_nanoid_resource, action: :create
+    end
+
+    resource EtsNanoIdResource do
+      define :create_ets_nanoid_resource, action: :create
+    end
+
     resource SearchResource do
       define :create_search_resource, action: :create
       define :get_random_search_resource, action: :get_random
