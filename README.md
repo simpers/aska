@@ -29,9 +29,14 @@ and listed in its `known_types`.
 ## Installer
 
 `mix aska.install` makes the changes to a project's code that Aska needs, and
-`mix igniter.install aska` runs it after adding the dependency. With `nanoid`
-as a dependency, it adds `Aska.Types.NanoId.PsqlExtension` to the
-`installed_extensions/0` of every AshPostgres repo; the migration that
-`mix ash_postgres.generate_migrations` then writes creates the `nanoid()`
-function in Postgres. It only adds what is missing, so it is safe to run again.
+`mix igniter.install aska` runs it after adding the dependency. It changes
+nothing itself: it runs Aska's patchers, each a task that can also be run
+alone, for example on a project that already has Aska.
+
+- `mix aska.patch.nanoid_extension`: with `nanoid` as a dependency, adds
+  `Aska.Types.NanoId.PsqlExtension` to the `installed_extensions/0` of every
+  AshPostgres repo; the migration that `mix ash_postgres.generate_migrations`
+  then writes creates the `nanoid()` functions in Postgres.
+
+Every patcher only adds what is missing, so all of them are safe to run again.
 

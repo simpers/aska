@@ -1,6 +1,11 @@
 defmodule Mix.Tasks.Aska.Install.Docs do
   @moduledoc false
 
+  @patchers ["aska.patch.nanoid_extension"]
+
+  @spec patchers() :: [String.t()]
+  def patchers(), do: @patchers
+
   @spec short_doc() :: String.t()
   def short_doc() do
     "Installs Aska into a project"
@@ -16,14 +21,14 @@ defmodule Mix.Tasks.Aska.Install.Docs do
     """
     #{short_doc()}
 
-    When the project has `nanoid` as a dependency and AshPostgres repos, it
-    adds `Aska.Types.NanoId.PsqlExtension` to the `installed_extensions/0` of
-    every repo, which installs the `nanoid()` function in Postgres. The
-    function is created by the migration `mix ash_postgres.generate_migrations`
-    writes afterwards.
+    It changes nothing itself: it runs Aska's patchers, each of which is a
+    task that can also be run alone, for example on a project that already
+    has Aska:
 
-    It only adds what is missing, so it is safe to run again. `mix
-    igniter.install aska` runs it after adding the dependency.
+    #{Enum.map_join(@patchers, "\n", &"  * `mix #{&1}`")}
+
+    Every patcher only adds what is missing, so this is safe to run again.
+    `mix igniter.install aska` runs it after adding the dependency.
 
     ## Example
 
@@ -34,64 +39,32 @@ defmodule Mix.Tasks.Aska.Install.Docs do
   end
 end
 
-if Code.ensure_loaded?(Igniter) do
-  defmodule Mix.Tasks.Aska.Install do
+defmodule Mix.Tasks.Aska.Install do
+  @patchers __MODULE__.Docs.patchers()
+
+  @doc "The tasks `mix aska.install` runs, in order."
+  @spec patchers() :: [String.t()]
+  def patchers(), do: @patchers
+
+  if Code.ensure_loaded?(Igniter) do
     @shortdoc "#{__MODULE__.Docs.short_doc()}"
 
     @moduledoc __MODULE__.Docs.long_doc()
 
     use Igniter.Mix.Task
 
-    alias Igniter.Project.Deps
-
-    @nanoid_extension Aska.Types.NanoId.PsqlExtension
-
     @impl Igniter.Mix.Task
     def info(_argv, _composing_task) do
       %Igniter.Mix.Task.Info{
         group: :aska,
         example: __MODULE__.Docs.example(),
+        composes: @patchers,
       }
     end
 
     @impl Igniter.Mix.Task
     def igniter(igniter) do
-      if Deps.has_dep?(igniter, :nanoid),
-        do: install_nanoid_extension(igniter),
-        else: igniter
-    end
-
-    # # #
-    # ! Private functions
-    # # #
-
-    if Code.ensure_loaded?(AshPostgres.Igniter) do
-      defp install_nanoid_extension(igniter) do
-        {igniter, repos} = AshPostgres.Igniter.list_repos(igniter)
-
-        Enum.reduce(repos, igniter, fn repo, igniter ->
-          {igniter, before} = repo_source(igniter, repo)
-          igniter = AshPostgres.Igniter.add_postgres_extension(igniter, repo, @nanoid_extension)
-          {igniter, afterwards} = repo_source(igniter, repo)
-
-          # Adding is a no-op when the extension is already listed.
-          if before == afterwards,
-            do: igniter,
-            else:
-              Igniter.add_notice(igniter, """
-              #{inspect(@nanoid_extension)} was added to #{inspect(repo)}.installed_extensions/0.
-              Run `mix ash_postgres.generate_migrations` and migrate to create `nanoid()` in Postgres.
-              """)
-        end)
-      end
-
-      defp repo_source(igniter, repo) do
-        {:ok, {igniter, source, _zipper}} = Igniter.Project.Module.find_module(igniter, repo)
-
-        {igniter, Rewrite.Source.get(source, :content)}
-      end
-    else
-      defp install_nanoid_extension(igniter), do: igniter
+      Enum.reduce(@patchers, igniter, &Igniter.compose_task(&2, &1, []))
     end
   end
 end
