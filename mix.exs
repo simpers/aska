@@ -37,6 +37,7 @@ defmodule Aska.MixProject do
     [
       # Ash
       {:ash, "~> 3.0"},
+      {:telemetry, "~> 1.0"},
 
       # data
       {:ecto_sql, "~> 3.13", optional: true},

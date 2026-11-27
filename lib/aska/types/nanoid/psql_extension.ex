@@ -33,6 +33,10 @@ if Code.ensure_loaded?(Nanoid) and Code.ensure_loaded?(AshPostgres.CustomExtensi
     # A trigger gives up when this many generated IDs in a row were taken.
     @max_attempts 64
 
+    # The SQLSTATE of the warning a trigger raises when a free ID took more
+    # retries than its threshold.
+    @retries_code Aska.NanoId.Telemetry.retries_code()
+
     @default_additional_bytes_factor 1.6
 
     @additional_bytes_factor Application.compile_env(
@@ -201,7 +205,12 @@ if Code.ensure_loaded?(Nanoid) and Code.ensure_loaded?(AshPostgres.CustomExtensi
 
           IF retries > warnAfter THEN
               RAISE WARNING 'nanoid: a free ID for %.%.% took % retries. The IDs are running out: raise their size.',
-                  TG_TABLE_SCHEMA, TG_TABLE_NAME, columnName, retries;
+                  TG_TABLE_SCHEMA, TG_TABLE_NAME, columnName, retries
+                  USING ERRCODE = '#{@retries_code}',
+                        SCHEMA = TG_TABLE_SCHEMA,
+                        TABLE = TG_TABLE_NAME,
+                        COLUMN = columnName,
+                        DETAIL = retries::text;
           END IF;
 
           RETURN jsonb_populate_record(NEW, jsonb_build_object(columnName, candidate));
