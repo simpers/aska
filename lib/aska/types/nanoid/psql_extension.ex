@@ -30,7 +30,10 @@ if Code.ensure_loaded?(Nanoid) and Code.ensure_loaded?(AshPostgres.CustomExtensi
     The SQL is that of [nanoid-postgres](https://github.com/viascom/nanoid-postgres).
     """
 
-    use AshPostgres.CustomExtension, name: "aska_nanoid", latest_version: 1
+    use AshPostgres.CustomExtension, name: "aska_nanoid", latest_version: 2
+
+    # A trigger gives up when this many generated IDs in a row were taken.
+    @max_attempts 64
 
     @default_additional_bytes_factor 1.6
 
@@ -55,12 +58,19 @@ if Code.ensure_loaded?(Nanoid) and Code.ensure_loaded?(AshPostgres.CustomExtensi
       #{nanoid_optimized()}
 
       #{nanoid(size, alphabet, @additional_bytes_factor)}
+
+      #{nanoid_generate()}
       """
+    end
+
+    def install(1) do
+      nanoid_generate()
     end
 
     @impl AshPostgres.CustomExtension
     def uninstall(_version) do
       """
+      execute("DROP FUNCTION IF EXISTS nanoid_generate()")
       execute("DROP FUNCTION IF EXISTS nanoid(int, text, float)")
       execute("DROP FUNCTION IF EXISTS nanoid_optimized(int, text, int, int)")
       """
@@ -121,6 +131,66 @@ if Code.ensure_loaded?(Nanoid) and Code.ensure_loaded?(AshPostgres.CustomExtensi
                       END IF;
                   END LOOP;
           END LOOP;
+      END
+      $$;
+      \"\"\")
+      """
+    end
+
+    # The `BEFORE INSERT` trigger function behind `nanoid generated_by:
+    # :database, retries: n`. Its arguments are the column, the number of
+    # retries after which finding a free ID is worth a warning, and optionally
+    # a size and an alphabet other than `nanoid()`'s defaults.
+    #
+    # It only fills in a column that is NULL: an ID the insert provides is
+    # left alone, for the primary key to judge.
+    defp nanoid_generate() do
+      """
+      execute(\"\"\"
+      CREATE OR REPLACE FUNCTION nanoid_generate()
+          RETURNS trigger
+          LANGUAGE plpgsql
+      AS
+      $$
+      DECLARE
+          columnName text := TG_ARGV[0];
+          warnAfter  int  := TG_ARGV[1]::int;
+          candidate  text;
+          taken      boolean;
+          retries    int  := 0;
+      BEGIN
+          IF to_jsonb(NEW) ->> columnName IS NOT NULL THEN
+              RETURN NEW;
+          END IF;
+
+          LOOP
+              candidate := CASE
+                  WHEN TG_NARGS > 3 THEN nanoid(TG_ARGV[2]::int, TG_ARGV[3])
+                  WHEN TG_NARGS > 2 THEN nanoid(TG_ARGV[2]::int)
+                  ELSE nanoid()
+              END;
+
+              EXECUTE format(
+                  'SELECT EXISTS (SELECT 1 FROM %I.%I WHERE %I = $1)',
+                  TG_TABLE_SCHEMA, TG_TABLE_NAME, columnName
+              ) INTO taken USING candidate;
+
+              EXIT WHEN NOT taken;
+
+              retries := retries + 1;
+
+              IF retries >= #{@max_attempts} THEN
+                  RAISE EXCEPTION 'nanoid: no free ID for %.%.% after % attempts. Raise the size of the IDs.',
+                      TG_TABLE_SCHEMA, TG_TABLE_NAME, columnName, retries;
+              END IF;
+          END LOOP;
+
+          IF retries > warnAfter THEN
+              RAISE WARNING 'nanoid: a free ID for %.%.% took % retries. The IDs are running out: raise their size.',
+                  TG_TABLE_SCHEMA, TG_TABLE_NAME, columnName, retries;
+          END IF;
+
+          RETURN jsonb_populate_record(NEW, jsonb_build_object(columnName, candidate));
       END
       $$;
       \"\"\")

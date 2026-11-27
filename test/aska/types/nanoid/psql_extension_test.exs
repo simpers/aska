@@ -15,9 +15,17 @@ defmodule Aska.Types.NanoId.PsqlExtensionTest do
 
   describe "extension/0" do
     test "names the extension and its version" do
-      assert {"aska_nanoid", 1, install, uninstall} = PsqlExtension.extension()
+      assert {"aska_nanoid", 2, install, uninstall} = PsqlExtension.extension()
       assert install.(0) =~ "CREATE OR REPLACE FUNCTION nanoid("
-      assert uninstall.(1) =~ "DROP FUNCTION IF EXISTS nanoid(int, text, float)"
+      assert install.(0) =~ "CREATE OR REPLACE FUNCTION nanoid_generate()"
+      assert uninstall.(2) =~ "DROP FUNCTION IF EXISTS nanoid(int, text, float)"
+    end
+
+    test "upgrades version 1 with the trigger function only" do
+      {_name, _version, install, _uninstall} = PsqlExtension.extension()
+
+      assert install.(1) =~ "CREATE OR REPLACE FUNCTION nanoid_generate()"
+      refute install.(1) =~ "CREATE OR REPLACE FUNCTION nanoid("
     end
   end
 
