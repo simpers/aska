@@ -96,7 +96,6 @@ defmodule Mix.Tasks.Aska.InstallTest do
       patched = patched(Updater.patchers())
 
       assert changes(installed) =~ "Aska.Types.NanoId.PsqlExtension"
-      assert changes(installed) =~ "Aska.NanoId.Telemetry"
       assert changes(installed) =~ "Aska.NanoId.Extension"
       assert changes(installed) == changes(patched)
       assert installed.notices == patched.notices

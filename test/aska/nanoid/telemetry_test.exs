@@ -78,9 +78,15 @@ defmodule Aska.NanoId.TelemetryTest do
     end
   end
 
-  describe "as a child of a supervisor" do
-    test "attaches to its repos and logs, without starting a process" do
-      assert :ignore = Telemetry.start_link(repos: [Repo])
+  describe "repos/0" do
+    test "finds the repos that have the extension installed" do
+      assert Telemetry.repos() == [Repo]
+    end
+  end
+
+  describe "setup/1" do
+    test "finds the repos itself, attaches to them and logs" do
+      assert :ok = Telemetry.setup([])
 
       log = capture_log(fn -> collide("telemetry_logged") end)
 
@@ -88,17 +94,41 @@ defmodule Aska.NanoId.TelemetryTest do
       assert log =~ "AskaTest.Repo"
     end
 
+    test "listens only to the repos it is given" do
+      assert :ok = Telemetry.setup(repos: [])
+
+      collide("telemetry_no_repos")
+
+      refute_receive {:retries, _measurements, %{table: "telemetry_no_repos"}}
+    end
+
     test "does not log with log: false, and still emits" do
-      assert :ignore = Telemetry.start_link(repos: [Repo], log: false)
+      assert :ok = Telemetry.setup(repos: [Repo], log: false)
 
       assert capture_log(fn -> collide("telemetry_quiet") end) == ""
       assert_receive {:retries, _measurements, %{table: "telemetry_quiet"}}
+    end
+
+    test "attaches nothing when turned off" do
+      assert :ok = Telemetry.setup(false)
+
+      assert capture_log(fn -> collide("telemetry_off") end) == ""
+      refute_receive {:retries, _measurements, %{table: "telemetry_off"}}
+    end
+
+    test "takes the config of `:aska` by default" do
+      assert Application.get_env(:aska, :nanoid_telemetry) == false
+      assert :ok = Telemetry.setup()
+
+      collide("telemetry_configured")
+
+      refute_receive {:retries, _measurements, %{table: "telemetry_configured"}}
     end
   end
 
   describe "detach_logger/0" do
     test "stops the logging" do
-      assert :ignore = Telemetry.start_link(repos: [Repo])
+      assert :ok = Telemetry.setup(repos: [Repo])
       :ok = Telemetry.detach_logger()
 
       assert capture_log(fn -> collide("telemetry_silenced") end) == ""

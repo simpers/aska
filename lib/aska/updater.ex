@@ -31,7 +31,6 @@ defmodule Aska.Updater do
     1 => [
       "aska.patch.nanoid_extension",
       "aska.patch.nanoid_dsl",
-      "aska.patch.nanoid_telemetry",
     ],
   }
 
@@ -55,7 +54,7 @@ defmodule Aska.Updater do
   of every version after `from`, up to and including `to`.
 
       iex> Aska.Updater.patchers(0, 1)
-      ["aska.patch.nanoid_extension", "aska.patch.nanoid_dsl", "aska.patch.nanoid_telemetry"]
+      ["aska.patch.nanoid_extension", "aska.patch.nanoid_dsl"]
 
       iex> Aska.Updater.patchers(1, 1)
       []

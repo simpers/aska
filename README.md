@@ -48,8 +48,10 @@ overrides that.
 
 - `nanoid retries: 4` checks in Postgres that the ID is free and generates
   again when it is taken. A free ID that took more than 4 retries is reported
-  as the telemetry event `[:aska, :nanoid, :retries]` and logged; see
-  `Aska.NanoId.Telemetry`. Without `retries`, a taken ID fails the insert.
+  as the telemetry event `[:aska, :nanoid, :retries]` and logged. Aska sets
+  that up itself when it starts; `config :aska, :nanoid_telemetry, false`
+  turns it off, see `Aska.NanoId.Telemetry`. Without `retries`, a taken ID
+  fails the insert.
 - `nanoid size: 16` sets the length for that attribute. `:default_size` and
   `:default_alphabet` in the config of `:aska` set it for all of them.
 
@@ -74,8 +76,6 @@ alone.
   then writes creates the `nanoid()` functions in Postgres.
 - `mix aska.patch.nanoid_dsl`: replaces `use Aska.NanoId` in a resource with
   `Aska.NanoId.Extension` among its extensions.
-- `mix aska.patch.nanoid_telemetry`: adds `{Aska.NanoId.Telemetry, repos:
-  [...]}` to the application's children.
 
 Every patcher only adds what is missing, so all of them are safe to run again.
 

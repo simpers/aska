@@ -11,17 +11,25 @@ defmodule Aska.NanoId.Telemetry do
 
   ## Setting up
 
-  Add it to the application's supervision tree, with the repos to listen to:
+  There is nothing to set up. When Aska starts it listens to every repo that
+  the loaded applications list under `:ecto_repos` and that has
+  `Aska.Types.NanoId.PsqlExtension` among its `installed_extensions/0`.
+  Handlers belong to the node and not to a supervision tree, so it does not
+  matter how, or how many times, an application starts its repos.
+
+  The config of `:aska` changes that:
 
   ```elixir
-  children = [
-    MyApp.Repo,
-    {Aska.NanoId.Telemetry, repos: [MyApp.Repo]},
-  ]
+  # Name the repos instead of having them found, and do not log.
+  config :aska, :nanoid_telemetry, repos: [MyApp.Repo], log: false
+
+  # Or attach nothing at all.
+  config :aska, :nanoid_telemetry, false
   ```
 
-  `mix aska.patch.nanoid_telemetry` adds that line. It starts no process: it
-  attaches the handlers and is done.
+  A repo started with a `:telemetry_prefix` of its own is not found this way,
+  since the prefix is then not in the repo's config; attach a handler to its
+  events yourself, with `handle_query/4`.
 
   ## The event
 
@@ -32,7 +40,7 @@ defmodule Aska.NanoId.Telemetry do
 
   ## Logging
 
-  Unless started with `log: false`, a handler logs each event as a warning.
+  Unless configured with `log: false`, a handler logs each event as a warning.
   `detach_logger/0` turns that off while the application runs, and
   `attach_logger/0` turns it back on. The event is emitted either way, for
   handlers of your own.
@@ -55,20 +63,40 @@ defmodule Aska.NanoId.Telemetry do
   @spec event() :: [atom()]
   def event(), do: @event
 
-  @doc false
-  @spec child_spec(keyword()) :: Supervisor.child_spec()
-  def child_spec(opts) do
-    %{id: __MODULE__, start: {__MODULE__, :start_link, [opts]}, restart: :temporary}
-  end
+  @doc """
+  Attaches the handlers. Aska calls it when it starts, with the
+  `:nanoid_telemetry` config of `:aska`.
 
-  @doc false
-  @spec start_link(keyword()) :: :ignore
-  def start_link(opts) do
-    opts |> Keyword.get(:repos, []) |> Enum.each(&attach/1)
+    * `:repos` - the repos to listen to. Defaults to `repos/0`.
+    * `:log` - whether to log the events. Defaults to `true`.
+
+  `false` instead of options attaches nothing.
+  """
+  @spec setup(keyword() | false) :: :ok
+  def setup(opts \\ Application.get_env(:aska, :nanoid_telemetry, []))
+
+  def setup(false), do: :ok
+
+  def setup(opts) when is_list(opts) do
+    opts |> Keyword.get_lazy(:repos, &repos/0) |> Enum.each(&attach/1)
 
     if Keyword.get(opts, :log, true), do: attach_logger()
 
-    :ignore
+    :ok
+  end
+
+  @doc """
+  The repos that have the NanoID functions: those the loaded applications list
+  under `:ecto_repos`, with `Aska.Types.NanoId.PsqlExtension` among their
+  `installed_extensions/0`.
+  """
+  @spec repos() :: [module()]
+  def repos() do
+    for {app, _description, _version} <- Application.loaded_applications(),
+        repo <- Application.get_env(app, :ecto_repos, []),
+        nanoid_installed?(repo),
+        uniq: true,
+        do: repo
   end
 
   @doc "Listens to the queries of `repo`. Attaching twice is the same as once."
@@ -103,7 +131,10 @@ defmodule Aska.NanoId.Telemetry do
     :ok
   end
 
-  @doc false
+  @doc """
+  The handler of a repo's `[..., :query]` event. Its config is the repo that
+  ends up in the metadata of the event it emits.
+  """
   def handle_query(_event, _measurements, %{result: {:ok, %{messages: [_ | _] = messages}}}, repo) do
     for %{code: @retries_code} = message <- messages do
       :telemetry.execute(@event, %{retries: retries(message)}, %{
@@ -131,6 +162,11 @@ defmodule Aska.NanoId.Telemetry do
   # # #
   # ! Private functions
   # # #
+
+  defp nanoid_installed?(repo) do
+    Code.ensure_loaded?(repo) and function_exported?(repo, :installed_extensions, 0) and
+      Aska.Types.NanoId.PsqlExtension in repo.installed_extensions()
+  end
 
   defp ignore_existing(:ok), do: :ok
   defp ignore_existing({:error, :already_exists}), do: :ok

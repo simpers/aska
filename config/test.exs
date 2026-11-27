@@ -37,3 +37,6 @@ config :aska, AskaTest.Repo,
 
 config :aska,
   default_compile_time_limit: 10
+
+# The tests attach the handlers themselves.
+config :aska, :nanoid_telemetry, false

@@ -15,11 +15,10 @@ defmodule Aska.MixProject do
 
   # Run "mix help compile.app" to learn about applications.
   def application do
-    case Mix.env() do
-      :test -> [mod: {AskaTest.Application, []}]
-      _ -> []
-    end
-    |> Keyword.merge(extra_applications: [:logger])
+    [
+      mod: {Aska.Application, []},
+      extra_applications: [:logger],
+    ]
   end
 
   def cli() do
