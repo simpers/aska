@@ -42,8 +42,12 @@ defmodule Aska.MixProject do
       {:ecto_sql, "~> 3.13", optional: true},
       {:nanoid, "~> 2.1", optional: true},
 
+      # Optional in every environment, not only dev and test: a project's own
+      # `ash_postgres` then compiles before Aska, which defines its Postgres
+      # modules only when AshPostgres is loaded.
+      {:ash_postgres, "~> 2.6", optional: true},
+
       # tools & test
-      {:ash_postgres, "~> 2.6", only: [:dev, :test], optional: true},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:ex_doc, "~> 0.31", only: [:dev], runtime: false},
       {:faker, "~> 0.19", only: [:test]},
