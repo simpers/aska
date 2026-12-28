@@ -26,4 +26,11 @@ erl_crash.dump
 aska-*.tar
 
 # Temporary files, for example, from tests.
+/**/.env
+/**/.envrc
+/.artifacts
+/.herdr-worktree-env.json
+/.mise.local.toml
+/TASK.md
+/mise.local.toml
 /tmp/
