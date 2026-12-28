@@ -24,6 +24,11 @@ defmodule Resource do
     list_by_ids()
 
     list_by :name, :string
+
+    # Pages by keyset only, so every page needs a keyset for each record.
+    read :list_keyset_paginated do
+      pagination keyset?: true, default_limit: 10
+    end
   end
 
   attributes do

@@ -91,6 +91,20 @@ if Code.ensure_loaded?(Nanoid) do
       common_caster(value)
     end
 
+    # Ash reads a keyset written as JSON through this, so the value can be
+    # anything JSON decodes to, and from anyone.
+    if {:cast_from_untrusted_embedded, 2} in @ash_type_callbacks do
+      @impl Ash.Type
+    end
+
+    def cast_from_untrusted_embedded(nil, _), do: {:ok, nil}
+
+    def cast_from_untrusted_embedded(value, _) when is_binary(value) do
+      common_caster(value)
+    end
+
+    def cast_from_untrusted_embedded(_, _), do: :error
+
     @impl Ash.Type
     def dump_to_native(nil, _), do: {:ok, nil}
 

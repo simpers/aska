@@ -22,6 +22,7 @@ defmodule AskaTest.Domain do
         args: [:name]
 
       define :list_resources, action: :list
+      define :list_keyset_paginated_resources, action: :list_keyset_paginated
 
       define :list_resources_by_ids,
         action: :list_by_ids,
