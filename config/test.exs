@@ -15,7 +15,9 @@ config :ash,
   known_types: [
     Aska.Types.NanoId,
   ],
-  default_belongs_to_type: :string
+  default_belongs_to_type: :string,
+  # Required since Ash 3.43: a resource does not compile without it.
+  default_string_length_count: :codepoints
 
 partition = System.get_env("MIX_TEST_PARTITION", nil)
 
