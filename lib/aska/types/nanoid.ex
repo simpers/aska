@@ -45,6 +45,20 @@ if Code.ensure_loaded?(Nanoid) do
 
     require Ash.Expr
 
+    # Aska compiles with whatever Ash its project has. A callback that a later
+    # Ash added to `Ash.Type` is marked with `@impl` only when this Ash declares
+    # it: `@impl` on a function that is no callback is a warning, and so is a
+    # callback without `@impl`.
+    @ash_type_callbacks Ash.Type.behaviour_info(:callbacks)
+
+    # Ash checks the types of the arguments of expression functions. This lets
+    # a nanoid be given where a function declares a string.
+    if {:acts_as, 1} in @ash_type_callbacks do
+      @impl Ash.Type
+    end
+
+    def acts_as(_constraints), do: :string
+
     @impl Ash.Type
     def cast_atomic(value, _constraints) do
       Ash.Expr.expr(^value)
