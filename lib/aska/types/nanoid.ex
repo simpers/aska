@@ -84,12 +84,16 @@ if Code.ensure_loaded?(Nanoid) do
       common_caster(value)
     end
 
+    def cast_input(_, _), do: :error
+
     @impl Ash.Type
     def cast_stored(nil, _), do: {:ok, nil}
 
     def cast_stored(value, _) when is_binary(value) do
       common_caster(value)
     end
+
+    def cast_stored(_, _), do: :error
 
     # Ash reads a keyset written as JSON through this, so the value can be
     # anything JSON decodes to, and from anyone.
@@ -111,6 +115,8 @@ if Code.ensure_loaded?(Nanoid) do
     def dump_to_native(value, _) when is_binary(value) do
       common_caster(value)
     end
+
+    def dump_to_native(_, _), do: :error
 
     @impl Ash.Type
     def generator(_constraints) do

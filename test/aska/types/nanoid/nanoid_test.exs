@@ -14,6 +14,24 @@ defmodule Aska.Types.NanoIdTest do
     end
   end
 
+  describe "cast_input/2, cast_stored/2 and dump_to_native/2" do
+    test "take a nanoid and nil" do
+      id = Aska.NanoId.generate()
+
+      for cast <- [&NanoId.cast_input/2, &NanoId.cast_stored/2, &NanoId.dump_to_native/2] do
+        assert {:ok, ^id} = cast.(id, [])
+        assert {:ok, nil} = cast.(nil, [])
+      end
+    end
+
+    test "refuse what is not a binary, and do not raise" do
+      for cast <- [&NanoId.cast_input/2, &NanoId.cast_stored/2, &NanoId.dump_to_native/2],
+          value <- [1, 1.5, true, :atom, ["abc"], %{"id" => "abc"}] do
+        assert :error = cast.(value, [])
+      end
+    end
+  end
+
   describe "cast_from_untrusted_embedded/2" do
     test "takes a nanoid" do
       id = Aska.NanoId.generate()
