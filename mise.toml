@@ -3,3 +3,4 @@
 # in Midgard.
 [env]
 HEX_API_URL = "https://hex-vault.esab/api"
+HEX_PUBLISH_REPO = "esab-prod"
