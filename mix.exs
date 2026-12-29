@@ -63,14 +63,19 @@ defmodule Aska.MixProject do
       # modules only when AshPostgres is loaded.
       {:ash_postgres, "~> 2.6", optional: true},
 
+      # Optional in every environment for the same reason: Hex leaves a
+      # dependency with `only: [:dev, :test]` out of the package, and Aska
+      # defines its tasks only when Igniter is loaded. Igniter needs Sourceror
+      # wherever it is itself, and the patchers call it.
+      {:igniter, "~> 0.6", optional: true, runtime: false},
+      {:sourceror, "~> 1.9", optional: true, runtime: false},
+
       # tools & test
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:ex_doc, "~> 0.31", only: [:dev], runtime: false},
       {:faker, "~> 0.19", only: [:test]},
       {:freedom_formatter, "~> 2.1", only: [:dev, :test], runtime: false},
       {:git_ops, "~> 2.6", only: [:dev], runtime: false, optional: true},
-      {:igniter, "~> 0.6", only: [:dev, :test], runtime: false, optional: true},
-      {:sourceror, "~> 1.9", only: [:dev, :test]},
     ]
   end
 
