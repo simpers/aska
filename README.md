@@ -1,23 +1,35 @@
 # Aska
 
-**TODO: Add description**
+Macros and extensions for Ash resources: NanoID primary keys, timestamps, soft
+delete, search, and the common get and list actions.
 
 ## Installation
 
-If [available in Hex](https://hex.pm/docs/publish), the package can be installed
-by adding `aska` to your list of dependencies in `mix.exs`:
+Aska is published only to the private HexVault Hex repository, never to
+hex.pm. Add that repository to Hex, as its landing page shows, then name it in
+the dependency:
 
 ```elixir
 def deps do
   [
-    {:aska, "~> 0.2.0"}
+    {:aska, "~> 0.3", repo: :"esab-prod"}
   ]
 end
 ```
 
-Documentation can be generated with [ExDoc](https://github.com/elixir-lang/ex_doc)
-and published on [HexDocs](https://hexdocs.pm). Once published, the docs can
-be found at <https://hexdocs.pm/aska>.
+`mix aska.install` then makes the changes to the project's code that Aska
+needs, see [Installer](#installer).
+
+## Publishing
+
+Hex publishes to hex.pm unless `HEX_API_URL` names another API, so a release
+always names HexVault's, with a key that may write:
+
+```sh
+HEX_API_URL=https://hex-vault.esab/api HEX_API_KEY=<your key> mix hex.publish package
+```
+
+`package` leaves the docs out, which HexVault does not take.
 
 ## Harness
 
