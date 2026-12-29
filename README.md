@@ -22,14 +22,17 @@ needs, see [Installer](#installer).
 
 ## Publishing
 
-Hex publishes to hex.pm unless `HEX_API_URL` names another API, so a release
-always names HexVault's, with a key that may write:
+Hex publishes to hex.pm unless `HEX_API_URL` names another API. `mise.toml`
+sets it to HexVault's, so in a shell with mise a release only needs a key that
+may write:
 
 ```sh
-HEX_API_URL=https://hex-vault.esab/api HEX_API_KEY=<your key> mix hex.publish package
+HEX_API_KEY=<your key> mix hex.publish package
 ```
 
-`package` leaves the docs out, which HexVault does not take.
+`mix hex.config api_url` prints the URL a publish would go to: check it first
+in a shell without mise, where it is hex.pm's until `HEX_API_URL` is set by
+hand. `package` leaves the docs out, which HexVault does not take.
 
 ## Harness
 
