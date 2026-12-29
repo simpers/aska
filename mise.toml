@@ -1,0 +1,5 @@
+# Hex publishes to hex.pm unless `HEX_API_URL` names another API. Aska goes
+# only to HexVault (`esab-prod`), so Hex is pointed at its API here, as it is
+# in Midgard.
+[env]
+HEX_API_URL = "https://hex-vault.esab/api"
