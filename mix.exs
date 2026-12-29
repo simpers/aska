@@ -1,15 +1,31 @@
 defmodule Aska.MixProject do
   use Mix.Project
 
+  @description "Macros and extensions for Ash resources: NanoID primary keys, timestamps, soft delete, search, and the common get and list actions."
+
   def project do
     [
       app: :aska,
       version: "0.2.0",
       elixir: "~> 1.18",
+      description: @description,
+      package: package(),
       elixirc_paths: elixirc_paths(Mix.env()),
       start_permanent: Mix.env() == :prod,
       deps: deps(),
       aliases: aliases(),
+    ]
+  end
+
+  # Published only to the private HexVault repository, never to hex.pm.
+  #
+  # Of `priv`, a project needs the generator's templates and `harness.exs`.
+  # The rest is the migrations and snapshots of Aska's own tests.
+  defp package() do
+    [
+      licenses: ["Proprietary"],
+      links: %{"GitHub" => "https://github.com/simpers/aska"},
+      files: ~w(lib priv/tasks priv/harness.exs .formatter.exs mix.exs README.md),
     ]
   end
 
