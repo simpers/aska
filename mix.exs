@@ -6,7 +6,7 @@ defmodule Aska.MixProject do
   def project do
     [
       app: :aska,
-      version: "0.2.0",
+      version: "0.3.0",
       elixir: "~> 1.18",
       description: @description,
       package: package(),
