@@ -17,6 +17,10 @@ defmodule AskaTest.Domain do
     end
 
     resource Resource do
+      define :get_resource_by_id,
+        action: :get_by_id,
+        args: [:id]
+
       define :get_resource_by_name,
         action: :get_by_name,
         args: [:name]
@@ -47,6 +51,11 @@ defmodule AskaTest.Domain do
 
     resource EtsNanoIdResource do
       define :create_ets_nanoid_resource, action: :create
+    end
+
+    resource NanoIdCastResource do
+      define :create_nanoid_cast_resource, action: :create
+      define :list_nanoid_cast_resources, action: :list
     end
 
     resource SearchResource do

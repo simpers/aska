@@ -69,5 +69,19 @@ defmodule Aska.ListByIdsTest do
       assert MapSet.disjoint?(MapSet.new(resources), MapSet.new(second_chunk)),
              "looks like there are things in common here"
     end
+
+    test "Resource.action.list_by_ids refuses a list holding a text that is no id" do
+      refute String.contains?(Aska.NanoId.alphabet(), "!")
+
+      [%{id: id}] = generate_many(resource(), 1)
+
+      assert {:error, %Ash.Error.Invalid{errors: errors}} =
+               AskaTest.Domain.list_resources_by_ids([id, "abc!"])
+
+      assert %Ash.Error.Query.InvalidArgument{vars: vars} =
+               Enum.find(errors, &match?(%Ash.Error.Query.InvalidArgument{field: :ids}, &1))
+
+      assert vars[:index] == 1
+    end
   end
 end

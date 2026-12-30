@@ -35,6 +35,15 @@ if Code.ensure_loaded?(Nanoid) do
     ### Constraints
 
     #{Spark.Options.docs(@constraints)}
+
+    ### A text that is no nanoid
+
+    A text with a character outside `Aska.NanoId.alphabet/0` is refused, alone
+    or as an item of a list. An action answers with an `Ash.Error.Invalid`
+    that holds Ash's own error for the argument or the attribute, such as
+    `Ash.Error.Changes.InvalidArgument`, with the field, the value and the
+    message "has a character that no id is written with". For an item of a
+    list, the `:index` among the error's `vars` says which one it is.
     """
 
     # # #
@@ -44,6 +53,8 @@ if Code.ensure_loaded?(Nanoid) do
     use Ash.Type
 
     require Ash.Expr
+
+    @bad_alphabet_message "has a character that no id is written with"
 
     # Aska compiles with whatever Ash its project has. A callback that a later
     # Ash added to `Ash.Type` is marked with `@impl` only when this Ash declares
@@ -127,10 +138,19 @@ if Code.ensure_loaded?(Nanoid) do
     # ! private functions
     # # #
 
+    # The error is a keyword list because that is the one shape every caller
+    # in Ash takes. The casts of a list put the item's index into it, so
+    # anything that is no list raises there, an atom included. An exception
+    # is taken by a changeset, but a query's argument and the casts of a
+    # stored and a dumped list raise on one (Ash 3.43.1).
+    #
+    # Ash makes its own error of the list, with the field and the value:
+    # `Ash.Error.Changes.InvalidArgument` or `InvalidAttribute` in a changeset,
+    # `Ash.Error.Query.InvalidArgument` in a query.
     defp common_caster(value, alphabet \\ Aska.NanoId.alphabet()) do
       if valid_alphabet?(value, alphabet),
         do: {:ok, value},
-        else: {:error, :bad_alphabet}
+        else: {:error, message: @bad_alphabet_message}
     end
 
     defp valid_alphabet?(value, alphabet) do
